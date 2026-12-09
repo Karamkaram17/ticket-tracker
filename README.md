@@ -2,15 +2,15 @@
 
 A small app to follow Mantis tickets: estimates, daily time logs, and how much time is left or saved.
 
-**To use it:** open `ticket-tracker.html` in your browser. There is nothing to install.
+**To use it:** open `index.html` in your browser. There is nothing to install.
 (Everything works in any modern browser. _Auto-save to a file_ needs Chrome or Edge.)
 Your data stays in the browser. Use the backup button at the top to export it or link an auto-save file.
 
 ## Folders
 
 ```
-ticket-tracker.html      the page: every button, table and dialog
-ticket-tracker.json      an example / backup of the data
+index.html               the page: every button, table and dialog
+images/icon.svg          the app's icon (browser tab and top bar)
 
 css/
   base.css               used everywhere: top bar, icons, buttons, cards, menus
@@ -37,7 +37,7 @@ js/
 ## Three rules
 
 1. **Each file does one thing.** It starts with a comment that explains that thing.
-2. **The files load in a fixed order.** The order is the list of `<script>` tags at the bottom of `ticket-tracker.html`. A file can only use things from files above it, so a new file goes where it belongs in that list.
+2. **The files load in a fixed order.** The order is the list of `<script>` tags at the bottom of `index.html`. A file can only use things from files above it, so a new file goes where it belongs in that list.
 3. **The buttons are connected at the bottom of each file,** under `Connect the buttons`.
 
 ## Where do I change…?

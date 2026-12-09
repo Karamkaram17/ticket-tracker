@@ -430,3 +430,10 @@ button.tag-pill:hover {
 	padding: 0 0.35rem;
 	border-radius: 0.3rem;
 }
+
+/* The app's icon next to its name in the top bar (images/icon.svg, also the browser tab icon) */
+.app-logo {
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 0.35rem;
+}

@@ -2,7 +2,7 @@
 // IMPORT A FILE
 // Reads a .json file: a full export, an auto-save file, or the export of
 // one topic. The home page and the topic page share one hidden file picker
-// (the <input type="file"> at the top of ticket-tracker.html).
+// (the <input type="file"> at the top of index.html).
 // ============================================================
 
 // What the picked file is for:

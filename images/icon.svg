@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<!-- Ticket Tracker icon: a ticket with a check mark, on a blue rounded square -->
+	<defs>
+		<linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#4c95ff" />
+			<stop offset="1" stop-color="#0a58ca" />
+		</linearGradient>
+	</defs>
+	<rect width="64" height="64" rx="14" fill="url(#background)" />
+	<!-- The ticket: a white card with a round notch on each side -->
+	<path
+		d="M16 16 h32 a4 4 0 0 1 4 4 v7 a5 5 0 0 0 0 10 v7 a4 4 0 0 1 -4 4 h-32 a4 4 0 0 1 -4 -4 v-7 a5 5 0 0 0 0 -10 v-7 a4 4 0 0 1 4 -4 z"
+		fill="#ffffff"
+	/>
+	<!-- The check mark -->
+	<path d="M22.5 32.5 l6.5 6.5 l13 -13.5" fill="none" stroke="#0d6efd" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -5,6 +5,11 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Ticket Tracker</title>
 
+		<!-- The icon in the browser tab (and when the page is saved as a shortcut) -->
+		<link rel="icon" href="images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="images/icon.svg" />
+		<meta name="theme-color" content="#0d6efd" />
+
 		<!-- Runs first, so the page never flashes in the wrong theme -->
 		<script src="js/setup/theme-before-paint.js"></script>
 
@@ -36,7 +41,7 @@
 		<nav class="app-bar">
 			<div class="container-xl d-flex align-items-center gap-2">
 				<a class="app-name" href="#" title="All topics">
-					<svg class="icon"><use href="#icon-logo"></use></svg>
+					<img class="app-logo" src="images/icon.svg" alt="" width="24" height="24" />
 					Ticket Tracker
 				</a>
 				<span id="crumb" class="app-crumb" hidden>

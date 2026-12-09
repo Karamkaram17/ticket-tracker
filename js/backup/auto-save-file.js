@@ -84,7 +84,7 @@ async function linkAutoSaveFile() {
 		if (error.name !== 'AbortError') {
 			showMessage(
 				`Auto-save could not start:\n${error.message}\n\n` +
-					'Auto-save needs Chrome or Edge, with ticket-tracker.html opened directly in the browser ' +
+					'Auto-save needs Chrome or Edge, with index.html opened directly in the browser ' +
 					"(not inside an editor's preview).",
 			);
 		}
