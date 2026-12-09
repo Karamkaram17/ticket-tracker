@@ -38,6 +38,14 @@ function cleanDate(value) {
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const FULL_MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// "2026-12" → "December 2026"
+function formatMonth(yearAndMonth) {
+  const [year, month] = yearAndMonth.split("-").map(Number);
+  return `${FULL_MONTH_NAMES[month - 1]} ${year}`;
+}
+
 // "2026-12-09" → a JavaScript date
 function textToDate(text) {
   const [year, month, day] = text.split("-").map(Number);
@@ -51,6 +59,13 @@ function formatShortDate(text) {
   let result = `${twoDigits(date.getDate())} ${MONTH_NAMES[date.getMonth()]}`;
   if (date.getFullYear() !== new Date().getFullYear()) result += ` ${String(date.getFullYear()).slice(2)}`;
   return result;
+}
+
+// "2026-12-09" → "09 Dec 2026"
+function formatDayMonthYear(text) {
+  if (!text) return "";
+  const date = textToDate(text);
+  return `${twoDigits(date.getDate())} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 // "2026-12-09" → "Wed 09 Dec 2026"

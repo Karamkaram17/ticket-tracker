@@ -57,6 +57,13 @@
           <div class="small text-body-secondary" id="homeDate"></div>
         </div>
         <button
+          class="btn btn-outline-secondary"
+          id="reportBtn"
+          title="Pick tickets by month and export estimate, logged and saved time (in days) for Excel"
+        >
+          <svg class="icon"><use href="#icon-table"></use></svg>Report
+        </button>
+        <button
           class="btn btn-outline-secondary icon-only"
           id="homeMenuBtn"
           title="Copy summary, export, import"
@@ -95,6 +102,7 @@
           <li>A <b>topic</b> is a group of tickets. Click a topic to open it. Its <b>⋯</b> menu can rename it, change its rate or Mantis link, move it left / right, archive it (hides it from the totals) or delete it.</li>
           <li><b>Working on</b> lists the tickets that are In progress, Blocked or Waiting BA, or that got time today, from every topic, with the time logged on each one today. Log time or change the status right there. Click its header bar to fold or unfold it.</li>
           <li>Your data is saved in this browser automatically. The <b>backup</b> button at the top shows when you last made a backup; it turns yellow after a week. Link an auto-save file to keep a copy on disk after every change.</li>
+          <li><b>Report</b> lists every ticket grouped by month (the month of its last log). Search, tick tickets or whole months, and export a CSV for Excel with the estimate, logged and saved time <b>in days</b> and in Mantis Days, the notes, and the notes of every daily log (with their dates).</li>
           <li><b>⋯ → Copy summary</b> copies a short status of every topic (for mails / Teams). <b>⋯ → Export all topics</b> saves everything in one file. <b>Import</b> adds topics from a file (a full export, an auto-save file or one topic) and asks what to do with topics that already exist.</li>
           <li>Changes can be undone with the <b>Undo</b> button or <b>Ctrl+Z</b>. Press <b>N</b> for a new topic.</li>
         </ul>
@@ -282,6 +290,48 @@
       </form>
     </dialog>
 
+    <!-- Report for seniors (js/import-export/report-export.js) -->
+    <dialog id="reportDlg" class="wide-dlg">
+      <form method="dialog">
+        <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+          <div class="me-auto">
+            <h2 class="h5 mb-1">Report</h2>
+            <p class="small text-body-secondary mb-0">
+              Tick the tickets to export. Times are in <b>days</b>, with Mantis Days (MD) under them.
+              A ticket is listed in the month of its last time log.
+            </p>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <div class="search-box me-auto">
+            <svg class="icon"><use href="#icon-search"></use></svg>
+            <input
+              type="search"
+              id="reportSearch"
+              class="form-control form-control-sm"
+              placeholder="Search title, Mantis #, topic, notes…"
+              aria-label="Search the tickets in the report"
+            />
+          </div>
+          <div class="small text-nowrap">
+            Select
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-pick-all="yes">all</button>
+            /
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-pick-all="no">none</button>
+          </div>
+        </div>
+        <div class="report-list" id="reportList"></div>
+        <p class="small text-body-secondary mt-2 mb-0" id="reportNoMatch" hidden>No tickets match the search.</p>
+        <div class="small my-3" id="reportSummary"></div>
+        <div class="dialog-buttons">
+          <button value="save" class="btn btn-primary" id="reportExport">
+            <svg class="icon"><use href="#icon-download"></use></svg>Export CSV
+          </button>
+          <button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Add / edit a ticket (js/dialogs/ticket-dialog.js).
          Save is the first button, so pressing Enter saves. -->
     <dialog id="ticketDlg" class="form-dlg">
@@ -456,6 +506,7 @@
     <!-- 8. Import and export -->
     <script src="js/import-export/import-file.js"></script>
     <script src="js/import-export/reports.js"></script>
+    <script src="js/import-export/report-export.js"></script>
 
     <!-- 9. Start! (always last) -->
     <script src="js/start-app.js"></script>

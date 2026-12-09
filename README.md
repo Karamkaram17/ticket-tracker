@@ -64,6 +64,7 @@ js/
 | folding "Working on" (and other prefs)     | `js/data/storage.js` (preferences)    |
 | the backup button                          | `js/backup/backup-status.js`          |
 | Copy summary or CSV                        | `js/import-export/reports.js`         |
+| the Report window (days + MD, by month)    | `js/import-export/report-export.js`   |
 | colours and sizes                          | `css/`                                |
 
 ## Keyboard

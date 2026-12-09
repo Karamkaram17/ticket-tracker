@@ -61,3 +61,41 @@ dialog.form-dlg {
   --bs-btn-font-size: 0.8rem;
   border-radius: 999px;
 }
+
+/* ---------- Report window (wider, with a scrolling list) ---------- */
+dialog.wide-dlg {
+  max-width: 860px;
+}
+.report-list {
+  max-height: 55vh;
+  overflow: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+}
+.report-table thead th {
+  position: sticky; /* the column titles stay on top while you scroll */
+  top: 0;
+  z-index: 1;
+  background: var(--bs-tertiary-bg);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+.report-table .month-row th {
+  background: var(--bs-secondary-bg);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.report-table .pick-col {
+  width: 2.25rem;
+  text-align: center;
+}
+.report-table td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.report-table label {
+  cursor: pointer;
+}
