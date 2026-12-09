@@ -132,8 +132,8 @@ function drawTopicSummary(shownTickets) {
     }),
     summaryCardHtml({
       label: "Saved time",
-      value: formatSigned(totals.saved) + unitHtml("MD"),
-      subtitle: `${formatSigned(totals.savedDays)} days`,
+      value: formatSigned(totals.savedDays) + unitHtml("days"),
+      subtitle: `${formatSigned(totals.saved)} Mantis Days`,
       valueClass: savedColorClass(totals.saved),
     }),
     summaryCardHtml({
@@ -166,7 +166,7 @@ function drawTotalsRow(shownTickets, allCount) {
       <td class="num">${formatNumber(shown.days)} <span class="unit">days</span><span class="sub">${formatNumber(shown.mantisDays)} MD</span></td>
       <td class="num">${formatNumber(shown.logged)}</td>
       <td class="num">${formatNumber(shown.rest)}</td>
-      <td class="num ${savedColour}">${formatSigned(shown.saved)} <span class="unit">MD</span><span class="sub">${formatSigned(shown.savedDays)} days</span></td>
+      <td class="num ${savedColour}">${formatSigned(shown.savedDays)} <span class="unit">days</span><span class="sub">${formatSigned(shown.saved)} MD</span></td>
       <td></td>
       <td></td>
       <td></td>

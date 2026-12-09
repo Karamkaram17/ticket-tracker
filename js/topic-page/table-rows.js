@@ -31,8 +31,8 @@ function ticketRowHtml(ticket) {
       </td>
       <td class="num rest">${formatNumber(restOf(ticket))}</td>
       <td class="num ${savedColour}" title="${savedTooltip(saved, savedDaysOf(ticket))}">
-        ${formatSigned(saved)} <span class="unit">MD</span>
-        <span class="sub">${formatSigned(savedDaysOf(ticket))} days</span>
+        ${formatSigned(savedDaysOf(ticket))} <span class="unit">days</span>
+        <span class="sub">${formatSigned(saved)} MD</span>
       </td>
       <td class="date">${shortDateHtml(startDateOf(ticket))}</td>
       <td class="date">${shortDateHtml(endDateOf(ticket))}</td>

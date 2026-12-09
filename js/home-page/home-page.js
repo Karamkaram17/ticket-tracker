@@ -46,8 +46,8 @@ function drawHomeSummary(activeTopics, archivedTopics) {
     }),
     summaryCardHtml({
       label: "Saved time",
-      value: formatSigned(all.saved) + unitHtml("MD"),
-      subtitle: `${formatSigned(all.savedDays)} days`,
+      value: formatSigned(all.savedDays) + unitHtml("days"),
+      subtitle: `${formatSigned(all.saved)} Mantis Days`,
       valueClass: savedColorClass(all.saved),
     }),
   ].join("");
