@@ -6,10 +6,10 @@
 // ============================================================
 
 function topicCardHtml(topic) {
-  const totals = topicTotals(topic);
-  const blocked = totals.blocked ? `<span class="badge text-bg-danger">${totals.blocked} blocked</span>` : "";
+	const totals = topicTotals(topic);
+	const blocked = totals.blocked ? `<span class="badge text-bg-danger">${totals.blocked} blocked</span>` : '';
 
-  return `
+	return `
     <div class="card topic-card" data-topic="${topic.id}">
       <div class="card-body d-flex flex-column gap-3">
 
@@ -18,14 +18,14 @@ function topicCardHtml(topic) {
             <a class="topic-link stretched-link" href="#topic=${topic.id}">${escapeHtml(topic.title)}</a>
           </h3>
           <button type="button" class="icon-btn above-link" data-act="menu" title="Topic actions" aria-label="Actions for ${escapeHtml(topic.title)}">
-            ${icon("more")}
+            ${icon('more')}
           </button>
         </div>
 
         <div class="topic-stats">
-          ${smallNumber("Tickets", totals.count)}
-          ${smallNumber("Days left", formatNumber(totals.daysRemaining))}
-          ${smallNumber("MD left", formatNumber(totals.rest))}
+          ${smallNumber('Tickets', totals.count)}
+          ${smallNumber('Days left', formatNumber(totals.daysRemaining))}
+          ${smallNumber('MD left', formatNumber(totals.rest))}
         </div>
 
         <div>
@@ -46,22 +46,22 @@ function topicCardHtml(topic) {
 
 // A small label with a number under it
 function smallNumber(label, value) {
-  return `<div><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
+	return `<div><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
 }
 
 // "1 of 4 done · 1 in UAT"
 function doneText(totals) {
-  let text = `${totals.done} of ${totals.count} done`;
-  if (totals.inUat) text += ` · ${totals.inUat} in UAT`;
-  return text;
+	let text = `${totals.done} of ${totals.count} done`;
+	if (totals.inUat) text += ` · ${totals.inUat} in UAT`;
+	return text;
 }
 
 // "Logged 1.8 MD · saved +0.1 MD (+0.13 days)"
 function loggedAndSavedText(totals) {
-  const savedColour = savedColorClass(totals.saved);
-  return (
-    `Logged ${formatNumber(totals.logged)} MD · saved ` +
-    `<span class="${savedColour}">${formatSigned(totals.saved)}</span> MD ` +
-    `(<span class="${savedColour}">${formatSigned(totals.savedDays)}</span> days)`
-  );
+	const savedColour = savedColorClass(totals.saved);
+	return (
+		`Logged ${formatNumber(totals.logged)} MD · saved ` +
+		`<span class="${savedColour}">${formatSigned(totals.saved)}</span> MD ` +
+		`(<span class="${savedColour}">${formatSigned(totals.savedDays)}</span> days)`
+	);
 }

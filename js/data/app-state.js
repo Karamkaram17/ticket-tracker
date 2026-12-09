@@ -4,7 +4,8 @@
 //
 // What the data looks like:
 //
-//   appData = { topics: [ topic, ... ], trash: [ deleted things ], savedAt: timestamp }
+//   appData = { topics: [ topic, ... ], trash: [ deleted things ], savedAt: timestamp,
+//               settings: { dayTarget } }   (dayTarget = a full day in Mantis Days)
 //
 //   topic  = { id, title, rate, mantisBase, jiraEnabled, jiraBase, archived, tickets: [ ticket, ... ] }
 //              rate       = how many Mantis Days one of your days is (e.g. 0.8)
@@ -27,7 +28,7 @@ let loadProblem = null;
 let appData = loadData();
 
 // The page that is shown: "home", "topic" or "timesheet"
-let currentPage = "home";
+let currentPage = 'home';
 
 // The topic whose page is open. null on the other pages.
 let openTopic = null;
@@ -36,24 +37,24 @@ let openTopic = null;
 let tableView = newTableView();
 
 function newTableView() {
-  return {
-    search: "", // text typed in the search box
-    status: "all", // "all", "open" or a status id
-    tag: "", // show only tickets with this tag ("" = all)
-    sortColumn: null, // e.g. "dev". null = your own order
-    sortDirection: 1, // 1 = small to big, -1 = big to small
-    expanded: new Set(), // ids of the tickets whose notes & logs are shown
-  };
+	return {
+		search: '', // text typed in the search box
+		status: 'all', // "all", "open" or a status id
+		tag: '', // show only tickets with this tag ("" = all)
+		sortColumn: null, // e.g. "dev". null = your own order
+		sortDirection: 1, // 1 = small to big, -1 = big to small
+		expanded: new Set(), // ids of the tickets whose notes & logs are shown
+	};
 }
 
 // The topic a ticket belongs to
 function findTopicOfTicket(ticket) {
-  return appData.topics.find((topic) => topic.tickets.includes(ticket));
+	return appData.topics.find((topic) => topic.tickets.includes(ticket));
 }
 
 // Clears the search, the filter and the sort, but keeps open details open
 function clearSearchFilterSort() {
-  const expanded = tableView.expanded;
-  tableView = newTableView();
-  tableView.expanded = expanded;
+	const expanded = tableView.expanded;
+	tableView = newTableView();
+	tableView.expanded = expanded;
 }

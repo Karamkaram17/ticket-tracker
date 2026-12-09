@@ -8,29 +8,29 @@
 // The one-letter keys don't work while you type in a box or while a window is open.
 // ============================================================
 
-document.addEventListener("keydown", (event) => {
-  // Ctrl+K: search everything
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-    if (document.querySelector("dialog[open]")) return;
-    event.preventDefault();
-    openSearchPalette();
-    return;
-  }
+document.addEventListener('keydown', (event) => {
+	// Ctrl+K: search everything
+	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+		if (document.querySelector('dialog[open]')) return;
+		event.preventDefault();
+		openSearchPalette();
+		return;
+	}
 
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  if (isTypingIn(event.target)) return;
-  if (document.querySelector("dialog[open]") || openMenuElement) return;
+	if (event.ctrlKey || event.metaKey || event.altKey) return;
+	if (isTypingIn(event.target)) return;
+	if (document.querySelector('dialog[open]') || openMenuElement) return;
 
-  const key = event.key.toLowerCase();
-  if (key === "n" && currentPage !== "timesheet") {
-    event.preventDefault();
-    if (openTopic) openTicketDialog(null);
-    else createTopic();
-  } else if (key === "/" && openTopic) {
-    event.preventDefault();
-    byId("search").focus();
-  } else if (key === "t" && currentPage !== "timesheet") {
-    event.preventDefault();
-    openTimesheetPage();
-  }
+	const key = event.key.toLowerCase();
+	if (key === 'n' && currentPage !== 'timesheet') {
+		event.preventDefault();
+		if (openTopic) openTicketDialog(null);
+		else createTopic();
+	} else if (key === '/' && openTopic) {
+		event.preventDefault();
+		byId('search').focus();
+	} else if (key === 't' && currentPage !== 'timesheet') {
+		event.preventDefault();
+		openTimesheetPage();
+	}
 });

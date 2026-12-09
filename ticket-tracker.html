@@ -1,547 +1,762 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ticket Tracker</title>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Ticket Tracker</title>
 
-    <!-- Runs first, so the page never flashes in the wrong theme -->
-    <script src="js/setup/theme-before-paint.js"></script>
+		<!-- Runs first, so the page never flashes in the wrong theme -->
+		<script src="js/setup/theme-before-paint.js"></script>
 
-    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/home-page.css" />
-    <link rel="stylesheet" href="css/topic-page.css" />
-    <link rel="stylesheet" href="css/timesheet.css" />
-    <link rel="stylesheet" href="css/dialogs.css" />
-  </head>
+		<link rel="stylesheet" href="vendor/bootstrap.min.css" />
+		<link rel="stylesheet" href="css/base.css" />
+		<link rel="stylesheet" href="css/home-page.css" />
+		<link rel="stylesheet" href="css/topic-page.css" />
+		<link rel="stylesheet" href="css/timesheet.css" />
+		<link rel="stylesheet" href="css/dialogs.css" />
+	</head>
 
-  <body class="bg-body-tertiary">
-    <!-- Hidden file picker, used by both "Import" menu items -->
-    <input type="file" id="importFile" accept=".json,application/json" hidden />
+	<body class="bg-body-tertiary">
+		<!-- Hidden file picker, used by both "Import" menu items -->
+		<input type="file" id="importFile" accept=".json,application/json" hidden />
 
-    <!-- Red bar, shown only when the data can't be saved or read -->
-    <div
-      class="alert alert-danger sticky-top rounded-0 m-0 d-flex flex-wrap gap-2 align-items-center justify-content-center fw-semibold"
-      id="saveError"
-      hidden
-    >
-      <span id="saveErrorMsg"></span>
-      <button class="btn btn-sm btn-light" data-bk="export">Export all now</button>
-    </div>
+		<!-- Red bar, shown only when the data can't be saved or read -->
+		<div
+			class="alert alert-danger sticky-top rounded-0 m-0 d-flex flex-wrap gap-2 align-items-center justify-content-center fw-semibold"
+			id="saveError"
+			hidden
+		>
+			<span id="saveErrorMsg"></span>
+			<button class="btn btn-sm btn-light" data-bk="export">Export all now</button>
+		</div>
 
-    <!-- =========================================================
+		<!-- =========================================================
          TOP BAR: app name (= home), where you are, backup, theme
          ========================================================= -->
-    <nav class="app-bar">
-      <div class="container-xl d-flex align-items-center gap-2">
-        <a class="app-name" href="#" title="All topics">
-          <svg class="icon"><use href="#icon-logo"></use></svg>Ticket Tracker
-        </a>
-        <span id="crumb" class="app-crumb" hidden>
-          <svg class="icon"><use href="#icon-chevron-right"></use></svg>
-          <span id="crumbTopic"></span>
-        </span>
-        <span class="ms-auto"></span>
-        <button type="button" class="btn btn-sm app-nav-button" id="timesheetBtn" title="Fill in your week (T)">
-          <svg class="icon"><use href="#icon-table"></use></svg><span>Timesheet</span>
-        </button>
-        <button type="button" class="btn btn-sm search-button" id="searchBtn" title="Search all tickets (Ctrl+K)">
-          <svg class="icon"><use href="#icon-search"></use></svg><span>Search</span><kbd>Ctrl K</kbd>
-        </button>
-        <button type="button" class="btn btn-sm backup-status" id="backupStatus"></button>
-        <button type="button" class="icon-btn theme-toggle"></button>
-      </div>
-    </nav>
+		<nav class="app-bar">
+			<div class="container-xl d-flex align-items-center gap-2">
+				<a class="app-name" href="#" title="All topics">
+					<svg class="icon"><use href="#icon-logo"></use></svg>
+					Ticket Tracker
+				</a>
+				<span id="crumb" class="app-crumb" hidden>
+					<svg class="icon"><use href="#icon-chevron-right"></use></svg>
+					<span id="crumbTopic"></span>
+				</span>
+				<span class="ms-auto"></span>
+				<button type="button" class="btn btn-sm app-nav-button" id="timesheetBtn" title="Fill in your week (T)">
+					<svg class="icon"><use href="#icon-table"></use></svg>
+					<span>Timesheet</span>
+				</button>
+				<button type="button" class="btn btn-sm search-button" id="searchBtn" title="Search all tickets (Ctrl+K)">
+					<svg class="icon"><use href="#icon-search"></use></svg>
+					<span>Search</span>
+					<kbd>Ctrl K</kbd>
+				</button>
+				<button type="button" class="btn btn-sm backup-status" id="backupStatus"></button>
+				<button type="button" class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+					<svg class="icon"><use href="#icon-settings"></use></svg>
+				</button>
+				<button type="button" class="icon-btn theme-toggle"></button>
+			</div>
+		</nav>
 
-    <!-- =========================================================
+		<!-- =========================================================
          HOME PAGE: all topics
          ========================================================= -->
-    <main class="container-xl py-4" id="homeView">
-      <header class="page-header">
-        <div class="me-auto">
-          <h1 class="h4 mb-0">Your topics</h1>
-          <div class="small text-body-secondary" id="homeDate"></div>
-        </div>
-        <button
-          class="btn btn-outline-secondary"
-          id="reportBtn"
-          title="Pick tickets by month and export estimate, logged and saved time (in days) for Excel"
-        >
-          <svg class="icon"><use href="#icon-table"></use></svg>Report
-        </button>
-        <button
-          class="btn btn-outline-secondary icon-only"
-          id="homeMenuBtn"
-          title="Copy summary, export, import"
-          aria-label="More: copy summary, export, import"
-        >
-          <svg class="icon"><use href="#icon-more"></use></svg>
-        </button>
-        <button class="btn btn-primary" id="newTopicBtn" title="New topic (N)">
-          <svg class="icon"><use href="#icon-plus"></use></svg>New topic
-        </button>
-      </header>
+		<main class="container-xl py-4" id="homeView">
+			<header class="page-header">
+				<div class="me-auto">
+					<h1 class="h4 mb-0">Your topics</h1>
+					<div class="small text-body-secondary" id="homeDate"></div>
+				</div>
+				<button
+					class="btn btn-outline-secondary"
+					id="reportBtn"
+					title="Pick tickets by month and export estimate, logged and saved time (in days) for Excel"
+				>
+					<svg class="icon"><use href="#icon-table"></use></svg>
+					Report
+				</button>
+				<button
+					class="btn btn-outline-secondary icon-only"
+					id="homeMenuBtn"
+					title="Copy summary, export, import"
+					aria-label="More: copy summary, export, import"
+				>
+					<svg class="icon"><use href="#icon-more"></use></svg>
+				</button>
+				<button class="btn btn-primary" id="newTopicBtn" title="New topic (N)">
+					<svg class="icon"><use href="#icon-plus"></use></svg>
+					New topic
+				</button>
+			</header>
 
-      <!-- Summary cards (js/home-page/home-page.js) -->
-      <section class="stats mb-4" id="homeSummary"></section>
+			<!-- Summary cards (js/home-page/home-page.js) -->
+			<section class="stats mb-4" id="homeSummary"></section>
 
-      <!-- Tickets you are busy with (js/home-page/working-on.js) -->
-      <section class="mb-4" id="workingOn"></section>
+			<!-- Tickets you are busy with (js/home-page/working-on.js) -->
+			<section class="mb-4" id="workingOn"></section>
 
-      <!-- Topic cards (js/home-page/topic-card.js) -->
-      <h2 class="section-title">Topics</h2>
-      <div class="topics" id="topics"></div>
+			<!-- Topic cards (js/home-page/topic-card.js) -->
+			<h2 class="section-title">Topics</h2>
+			<div class="topics" id="topics"></div>
 
-      <!-- Archived topics, folded away -->
-      <details class="mt-4" id="archived" hidden>
-        <summary class="section-title">
-          Archived topics (<span id="archivedCount"></span>)
-        </summary>
-        <div class="topics archived mt-2" id="archivedTopics"></div>
-      </details>
+			<!-- Archived topics, folded away -->
+			<details class="mt-4" id="archived" hidden>
+				<summary class="section-title">
+					Archived topics (
+					<span id="archivedCount"></span>
+					)
+				</summary>
+				<div class="topics archived mt-2" id="archivedTopics"></div>
+			</details>
 
-      <details class="help mt-5">
-        <summary>
-          <svg class="icon"><use href="#icon-help"></use></svg>How it works
-        </summary>
-        <ul>
-          <li>A <b>topic</b> is a group of tickets. Click a topic to open it. Its <b>⋯</b> menu can rename it, change its rate or Mantis link, move it left / right, archive it (hides it from the totals) or delete it.</li>
-          <li><b>Working on</b> lists the tickets that are In progress, Blocked or Waiting BA, or that got time today, from every topic, with the time logged on each one today. Log time or change the status right there. Click its header bar to fold or unfold it.</li>
-          <li>Your data is saved in this browser automatically. The <b>backup</b> button at the top shows when you last made a backup; it turns yellow after a week. Link an auto-save file to keep a copy on disk after every change. When that file holds newer data (for example saved on another computer), you are asked which to keep. The backup button can also <b>restore</b> everything from the auto-save file or from any export.</li>
-          <li><b>Timesheet</b> (top bar, or <b>T</b>): one week on one page. Type the Mantis Days of each day straight into the boxes.</li>
-          <li><b>Search</b> (top bar, or <b>Ctrl+K</b>): find any ticket in any topic by title, Mantis #, Jira key, tag or note. Enter opens it, Ctrl+Enter logs time on it.</li>
-          <li>Deleted tickets and topics go to the <b>recycle bin</b> (<b>⋯ → Recycle bin</b>), where you can restore them until you empty it.</li>
-          <li><b>Report</b> lists every ticket grouped by month (the month of its last log). Search, tick tickets or whole months, and export a CSV for Excel with the estimate, logged and saved time <b>in days</b> and in Mantis Days, the notes, and the notes of every daily log (with their dates).</li>
-          <li><b>⋯ → Copy summary</b> copies a short status of every topic (for mails / Teams). <b>⋯ → Export all topics</b> saves everything in one file. <b>Import</b> adds topics from a file (a full export, an auto-save file or one topic) and asks what to do with topics that already exist.</li>
-          <li>Changes can be undone with the <b>Undo</b> button or <b>Ctrl+Z</b>. Press <b>N</b> for a new topic.</li>
-        </ul>
-      </details>
-    </main>
+			<details class="help mt-5">
+				<summary>
+					<svg class="icon"><use href="#icon-help"></use></svg>
+					How it works
+				</summary>
+				<ul>
+					<li>
+						A
+						<b>topic</b>
+						is a group of tickets. Click a topic to open it. Its
+						<b>⋯</b>
+						menu can rename it, change its rate or Mantis link, move it left / right, archive it (hides it from the totals) or delete it.
+					</li>
+					<li>
+						<b>Working on</b>
+						lists the tickets that are In progress, Blocked or Waiting BA, or that got time today, from every topic, with the time logged on each one
+						today. Log time or change the status right there. Click its header bar to fold or unfold it.
+					</li>
+					<li>
+						Your data is saved in this browser automatically. The
+						<b>backup</b>
+						button at the top shows when you last made a backup; it turns yellow after a week. Link an auto-save file to keep a copy on disk after
+						every change. When that file holds newer data (for example saved on another computer), you are asked which to keep. The backup button can
+						also
+						<b>restore</b>
+						everything from the auto-save file or from any export.
+					</li>
+					<li>
+						<b>Timesheet</b>
+						(top bar, or
+						<b>T</b>
+						): one week on one page. Type the Mantis Days of each day straight into the boxes.
+					</li>
+					<li>
+						<b>Search</b>
+						(top bar, or
+						<b>Ctrl+K</b>
+						): find any ticket in any topic by title, Mantis #, Jira key, tag or note. Enter opens it, Ctrl+Enter logs time on it.
+					</li>
+					<li>
+						Deleted tickets and topics go to the
+						<b>recycle bin</b>
+						(
+						<b>⋯ → Recycle bin</b>
+						), where you can restore them until you empty it.
+					</li>
+					<li>
+						<b>Report</b>
+						lists every ticket grouped by month (the month of its last log). Search, tick tickets or whole months, and export a CSV for Excel with the
+						estimate, logged and saved time
+						<b>in days</b>
+						and in Mantis Days, the notes, and the notes of every daily log (with their dates).
+					</li>
+					<li>
+						<b>⋯ → Copy summary</b>
+						copies a short status of every topic (for mails / Teams).
+						<b>⋯ → Export all topics</b>
+						saves everything in one file.
+						<b>Import</b>
+						adds topics from a file (a full export, an auto-save file or one topic) and asks what to do with topics that already exist.
+					</li>
+					<li>
+						Changes can be undone with the
+						<b>Undo</b>
+						button or
+						<b>Ctrl+Z</b>
+						. Press
+						<b>N</b>
+						for a new topic.
+					</li>
+				</ul>
+			</details>
+		</main>
 
-    <!-- =========================================================
+		<!-- =========================================================
          TOPIC PAGE: the tickets of one topic
          ========================================================= -->
-    <main class="container-xl py-4" id="topicView" hidden>
-      <header class="page-header">
-        <div class="me-auto min-w-0">
-          <h1 class="h4 mb-0 topic-title" id="title"></h1>
-        </div>
-        <button
-          class="btn btn-outline-secondary icon-only"
-          id="topicMenuBtn"
-          title="Topic settings, export, import"
-          aria-label="More: topic settings, export, import"
-        >
-          <svg class="icon"><use href="#icon-more"></use></svg>
-        </button>
-        <button class="btn btn-primary" id="addBtn" title="Add a ticket (N)">
-          <svg class="icon"><use href="#icon-plus"></use></svg>Add ticket
-        </button>
-      </header>
+		<main class="container-xl py-4" id="topicView" hidden>
+			<header class="page-header">
+				<div class="me-auto min-w-0">
+					<h1 class="h4 mb-0 topic-title" id="title"></h1>
+				</div>
+				<button
+					class="btn btn-outline-secondary icon-only"
+					id="topicMenuBtn"
+					title="Topic settings, export, import"
+					aria-label="More: topic settings, export, import"
+				>
+					<svg class="icon"><use href="#icon-more"></use></svg>
+				</button>
+				<button class="btn btn-primary" id="addBtn" title="Add a ticket (N)">
+					<svg class="icon"><use href="#icon-plus"></use></svg>
+					Add ticket
+				</button>
+			</header>
 
-      <!-- Summary cards (js/topic-page/topic-page.js) -->
-      <section class="stats mb-4" id="summary"></section>
+			<!-- Summary cards (js/topic-page/topic-page.js) -->
+			<section class="stats mb-4" id="summary"></section>
 
-      <!-- Search, status chips and reports -->
-      <div class="toolbar">
-        <div class="search-box">
-          <svg class="icon"><use href="#icon-search"></use></svg>
-          <input
-            type="search"
-            id="search"
-            class="form-control form-control-sm"
-            placeholder="Search tickets, Mantis #, notes…  ( / )"
-            aria-label="Search tickets"
-          />
-        </div>
-        <div id="statusChips" class="status-chips" role="group" aria-label="Filter by status"></div>
-        <span id="viewInfo" class="small text-body-secondary"></span>
-        <span class="ms-auto"></span>
-        <button
-          class="btn btn-sm btn-outline-secondary"
-          id="copySummaryBtn"
-          title="Copy the tickets shown as a Markdown table (for mails / Teams)"
-        >
-          <svg class="icon"><use href="#icon-clipboard"></use></svg>Copy summary
-        </button>
-        <button
-          class="btn btn-sm btn-outline-secondary"
-          id="csvBtn"
-          title="Download the tickets shown as CSV (Excel)"
-        >
-          <svg class="icon"><use href="#icon-table"></use></svg>CSV
-        </button>
-      </div>
+			<!-- Search, status chips and reports -->
+			<div class="toolbar">
+				<div class="search-box">
+					<svg class="icon"><use href="#icon-search"></use></svg>
+					<input
+						type="search"
+						id="search"
+						class="form-control form-control-sm"
+						placeholder="Search tickets, Mantis #, notes…  ( / )"
+						aria-label="Search tickets"
+					/>
+				</div>
+				<div id="statusChips" class="status-chips" role="group" aria-label="Filter by status"></div>
+				<span id="viewInfo" class="small text-body-secondary"></span>
+				<span class="ms-auto"></span>
+				<button class="btn btn-sm btn-outline-secondary" id="copySummaryBtn" title="Copy the tickets shown as a Markdown table (for mails / Teams)">
+					<svg class="icon"><use href="#icon-clipboard"></use></svg>
+					Copy summary
+				</button>
+				<button class="btn btn-sm btn-outline-secondary" id="csvBtn" title="Download the tickets shown as CSV (Excel)">
+					<svg class="icon"><use href="#icon-table"></use></svg>
+					CSV
+				</button>
+			</div>
 
-      <!-- The tickets table (rows: js/topic-page/table-rows.js) -->
-      <div class="card table-card">
-        <div class="table-responsive">
-          <table class="table table-sm align-middle mb-0 tickets">
-            <thead>
-              <tr>
-                <th class="drag-col"></th>
-                <th data-sort="status">Status</th>
-                <th data-sort="ticket">Ticket</th>
-                <th data-sort="mantis">Mantis</th>
-                <th class="text-end" data-sort="dev" data-help="Your estimate in days, and the same in Mantis Days (Days × rate)">Estimate</th>
-                <th class="text-end" data-sort="logged" data-help="All daily logs added up, in Mantis Days">Logged <span class="th-unit">MD</span></th>
-                <th class="text-end" data-sort="rest" data-help="Mantis Days left: estimate − logged (0 once Done or In UAT)">Rest <span class="th-unit">MD</span></th>
-                <th class="text-end" data-sort="saved" data-help="Estimate − logged − rest, in Mantis Days and days. Green = faster than estimated, red = slower">Saved</th>
-                <th data-sort="start" data-help="Date of the first daily log">Start</th>
-                <th data-sort="end" data-help="Date of the last daily log">End</th>
-                <th class="actions-col"></th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-            <tfoot id="foot"></tfoot>
-          </table>
-        </div>
-      </div>
+			<!-- The tickets table (rows: js/topic-page/table-rows.js) -->
+			<div class="card table-card">
+				<div class="table-responsive">
+					<table class="table table-sm align-middle mb-0 tickets">
+						<thead>
+							<tr>
+								<th class="drag-col"></th>
+								<th data-sort="status">Status</th>
+								<th data-sort="ticket">Ticket</th>
+								<th data-sort="mantis">Mantis</th>
+								<th class="text-end" data-sort="dev" data-help="Your estimate in days, and the same in Mantis Days (Days × rate)">Estimate</th>
+								<th class="text-end" data-sort="logged" data-help="All daily logs added up, in Mantis Days">
+									Logged
+									<span class="th-unit">MD</span>
+								</th>
+								<th class="text-end" data-sort="rest" data-help="Mantis Days left: estimate − logged (0 once Done or In UAT)">
+									Rest
+									<span class="th-unit">MD</span>
+								</th>
+								<th
+									class="text-end"
+									data-sort="saved"
+									data-help="Estimate − logged − rest, in Mantis Days and days. Green = faster than estimated, red = slower"
+								>
+									Saved
+								</th>
+								<th data-sort="start" data-help="Date of the first daily log">Start</th>
+								<th data-sort="end" data-help="Date of the last daily log">End</th>
+								<th class="actions-col"></th>
+							</tr>
+						</thead>
+						<tbody id="rows"></tbody>
+						<tfoot id="foot"></tfoot>
+					</table>
+				</div>
+			</div>
 
-      <details class="help mt-4">
-        <summary>
-          <svg class="icon"><use href="#icon-help"></use></svg>How it works
-        </summary>
-        <ul>
-          <li><b>Estimate</b> is your guess in days. Mantis counts in <b>Mantis Days</b> (MD): Days × the topic's rate. The topic's name, rate and Mantis link are changed in <b>⋯ → Topic settings</b>.</li>
-          <li><b>Jira</b>: switch on "Use Jira links too" in Topic settings to give tickets a Jira key (PROJ-123) next to their Mantis #. Jira is only for the link — time is always logged in Mantis. Two tickets may share a Mantis # when they are different Jira tickets.</li>
-          <li><b>Log</b> adds the time you spent on a day. Logged = all logs added up. Start and End are the dates of the first and last log — nothing to fill in by hand. Logging time on a "To do" ticket moves it to "In progress".</li>
-          <li><b>Rest</b> = estimate − logged (never below 0), and 0 once a ticket is Done or In UAT. <b>Saved</b> = estimate − logged − rest: green = faster than estimated, red = slower.</li>
-          <li>Click a <b>status</b> to change it. Click a <b>row</b> to see its notes and daily logs (click again to hide them); each log can be edited or deleted there.</li>
-          <li><b>Tags</b> (like "bug" or "extraction") are added in the ticket window. Click a tag, on a ticket or in the chips above the table, to show only those tickets.</li>
-          <li><b>✎</b> (or double-click a row) edits a ticket and its notes. A number at the start of the title fills in the Mantis #. <b>⋯</b> has: open / copy the Mantis link, move to another topic (its days stay the same, its Mantis Days follow that topic's rate), delete.</li>
-          <li>Reorder by dragging <b>⠿</b>, or with <b>Alt+↑ / ↓</b> (or ↑ / ↓ on a focused ⠿) — not while searching, filtering or sorting. Click a column title to sort.</li>
-          <li><b>Copy summary</b> and <b>CSV</b> use the tickets shown. CSV asks for <b>simple</b> (one row per ticket) or <b>detailed</b> (one row per daily log). Changes can be undone with <b>Undo</b> or <b>Ctrl+Z</b>. Press <b>N</b> for a new ticket and <b>/</b> to search.</li>
-        </ul>
-      </details>
-    </main>
+			<details class="help mt-4">
+				<summary>
+					<svg class="icon"><use href="#icon-help"></use></svg>
+					How it works
+				</summary>
+				<ul>
+					<li>
+						<b>Estimate</b>
+						is your guess in days. Mantis counts in
+						<b>Mantis Days</b>
+						(MD): Days × the topic's rate. The topic's name, rate and Mantis link are changed in
+						<b>⋯ → Topic settings</b>
+						.
+					</li>
+					<li>
+						<b>Jira</b>
+						: switch on "Use Jira links too" in Topic settings to give tickets a Jira key (PROJ-123) next to their Mantis #. Jira is only for the link
+						— time is always logged in Mantis. Two tickets may share a Mantis # when they are different Jira tickets.
+					</li>
+					<li>
+						<b>Log</b>
+						adds the time you spent on a day. Logged = all logs added up. Start and End are the dates of the first and last log — nothing to fill in
+						by hand. Logging time on a "To do" ticket moves it to "In progress".
+					</li>
+					<li>
+						<b>Rest</b>
+						= estimate − logged (never below 0), and 0 once a ticket is Done or In UAT.
+						<b>Saved</b>
+						= estimate − logged − rest: green = faster than estimated, red = slower.
+					</li>
+					<li>
+						Click a
+						<b>status</b>
+						to change it. Click a
+						<b>row</b>
+						to see its notes and daily logs (click again to hide them); each log can be edited or deleted there.
+					</li>
+					<li>
+						<b>Tags</b>
+						(like "bug" or "extraction") are added in the ticket window. Click a tag, on a ticket or in the chips above the table, to show only those
+						tickets.
+					</li>
+					<li>
+						<b>✎</b>
+						(or double-click a row) edits a ticket and its notes. A number at the start of the title fills in the Mantis #.
+						<b>⋯</b>
+						has: open / copy the Mantis link, move to another topic (its days stay the same, its Mantis Days follow that topic's rate), delete.
+					</li>
+					<li>
+						Reorder by dragging
+						<b>⠿</b>
+						, or with
+						<b>Alt+↑ / ↓</b>
+						(or ↑ / ↓ on a focused ⠿) — not while searching, filtering or sorting. Click a column title to sort.
+					</li>
+					<li>
+						<b>Copy summary</b>
+						and
+						<b>CSV</b>
+						use the tickets shown. CSV asks for
+						<b>simple</b>
+						(one row per ticket) or
+						<b>detailed</b>
+						(one row per daily log). Changes can be undone with
+						<b>Undo</b>
+						or
+						<b>Ctrl+Z</b>
+						. Press
+						<b>N</b>
+						for a new ticket and
+						<b>/</b>
+						to search.
+					</li>
+				</ul>
+			</details>
+		</main>
 
-    <!-- =========================================================
+		<!-- =========================================================
          TIMESHEET PAGE: one week, a row per ticket, a box per day
          (js/timesheet/timesheet-page.js)
          ========================================================= -->
-    <main class="container-xl py-4" id="timesheetView" hidden>
-      <header class="page-header">
-        <div class="me-auto">
-          <h1 class="h4 mb-0">Timesheet</h1>
-          <div class="small text-body-secondary" id="tsWeekLabel"></div>
-        </div>
-        <div class="btn-group">
-          <button class="btn btn-outline-secondary icon-only" id="tsPrev" title="Previous week" aria-label="Previous week">
-            <svg class="icon"><use href="#icon-chevron-left"></use></svg>
-          </button>
-          <button class="btn btn-outline-secondary" id="tsToday">This week</button>
-          <button class="btn btn-outline-secondary icon-only" id="tsNext" title="Next week" aria-label="Next week">
-            <svg class="icon"><use href="#icon-chevron-right"></use></svg>
-          </button>
-        </div>
-        <button class="btn btn-primary" id="tsAdd" title="Pick a ticket and log time on it">
-          <svg class="icon"><use href="#icon-plus"></use></svg>Add log
-        </button>
-      </header>
+		<main class="container-xl py-4" id="timesheetView" hidden>
+			<header class="page-header">
+				<div class="me-auto">
+					<h1 class="h4 mb-0">Timesheet</h1>
+					<div class="small text-body-secondary" id="tsWeekLabel"></div>
+				</div>
+				<div class="btn-group">
+					<button class="btn btn-outline-secondary icon-only" id="tsPrev" title="Previous week" aria-label="Previous week">
+						<svg class="icon"><use href="#icon-chevron-left"></use></svg>
+					</button>
+					<button class="btn btn-outline-secondary" id="tsToday">This week</button>
+					<button class="btn btn-outline-secondary icon-only" id="tsNext" title="Next week" aria-label="Next week">
+						<svg class="icon"><use href="#icon-chevron-right"></use></svg>
+					</button>
+				</div>
+				<button class="btn btn-primary" id="tsAdd" title="Pick a ticket and log time on it">
+					<svg class="icon"><use href="#icon-plus"></use></svg>
+					Add log
+				</button>
+			</header>
 
-      <div class="card table-card">
-        <div class="table-responsive" id="tsTable"></div>
-      </div>
+			<div class="card table-card">
+				<div class="table-responsive" id="tsTable"></div>
+			</div>
 
-      <details class="help mt-4">
-        <summary>
-          <svg class="icon"><use href="#icon-help"></use></svg>How it works
-        </summary>
-        <ul>
-          <li>The timesheet only <b>shows</b> time: each number is the time (in <b>Mantis Days</b>) logged on that ticket that day. Nothing can be changed here by mistake.</li>
-          <li>Only tickets with time logged that week are listed. A small dot means the day has a note: point at the number to read it.</li>
-          <li><b>Add log</b> lists all tickets, the most recently logged first (type to search). Pick one and log your time in the usual window.</li>
-          <li>Click a <b>ticket</b> to open it in its topic, or a <b>topic</b> name to open the topic. <b>‹ ›</b> change the week.</li>
-        </ul>
-      </details>
-    </main>
+			<details class="help mt-4">
+				<summary>
+					<svg class="icon"><use href="#icon-help"></use></svg>
+					How it works
+				</summary>
+				<ul>
+					<li>
+						The timesheet only
+						<b>shows</b>
+						time: each number is the time (in
+						<b>Mantis Days</b>
+						) logged on that ticket that day. Nothing can be changed here by mistake.
+					</li>
+					<li>
+						The
+						<b>Total per day</b>
+						is
+						<span class="day-under px-1 rounded">orange</span>
+						under a full day and
+						<span class="day-over px-1 rounded">red</span>
+						over it (a full day is set in
+						<b>Settings</b>
+						, the gear at the top). Weekends and days to come with no time stay plain.
+					</li>
+					<li>Only tickets with time logged that week are listed. A small dot means the day has a note: point at the number to read it.</li>
+					<li>
+						<b>Add log</b>
+						lists all tickets, the most recently logged first (type to search). Pick one and log your time in the usual window.
+					</li>
+					<li>
+						Click a
+						<b>ticket</b>
+						to open it in its topic, or a
+						<b>topic</b>
+						name to open the topic.
+						<b>‹ ›</b>
+						change the week.
+					</li>
+				</ul>
+			</details>
+		</main>
 
-    <!-- =========================================================
+		<!-- =========================================================
          MESSAGE AT THE BOTTOM ("toast"), with an Undo button
          ========================================================= -->
-    <div
-      class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3"
-    >
-      <div class="toast show text-bg-dark border-0" id="toast" role="status" hidden>
-        <div class="d-flex align-items-center gap-3 px-3 py-2">
-          <span id="toastMsg"></span>
-          <button class="btn btn-sm btn-outline-light ms-auto" id="toastUndo">Undo</button>
-        </div>
-      </div>
-    </div>
+		<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+			<div class="toast show text-bg-dark border-0" id="toast" role="status" hidden>
+				<div class="d-flex align-items-center gap-3 px-3 py-2">
+					<span id="toastMsg"></span>
+					<button class="btn btn-sm btn-outline-light ms-auto" id="toastUndo">Undo</button>
+				</div>
+			</div>
+		</div>
 
-    <!-- =========================================================
+		<!-- =========================================================
          DIALOGS (pop-up windows)
          ========================================================= -->
 
-    <!-- Question with buttons (js/shared-ui/questions.js) -->
-    <dialog id="dlg">
-      <form method="dialog">
-        <p id="dlgMsg" class="mb-3"></p>
-        <div class="d-grid gap-2" id="dlgBtns"></div>
-      </form>
-    </dialog>
+		<!-- Question with buttons (js/shared-ui/questions.js) -->
+		<dialog id="dlg">
+			<form method="dialog">
+				<p id="dlgMsg" class="mb-3"></p>
+				<div class="d-grid gap-2" id="dlgBtns"></div>
+			</form>
+		</dialog>
 
-    <!-- New topic / topic settings (js/dialogs/topic-dialog.js) -->
-    <dialog id="topicDlg" class="form-dlg">
-      <form method="dialog">
-        <h2 class="h5 mb-3" id="topicDlgTitle"></h2>
-        <div class="mb-3">
-          <label class="form-label small" for="pfTitle">Name</label>
-          <input
-            id="pfTitle"
-            class="form-control"
-            required
-            pattern=".*\S.*"
-            autocomplete="off"
-            placeholder="e.g. Hazardous Ticket Tracker"
-          />
-        </div>
-        <div class="mb-3">
-          <label class="form-label small" for="pfRate">Rate</label>
-          <div class="input-group">
-            <span class="input-group-text">1 Day =</span>
-            <input id="pfRate" type="number" class="form-control" step="0.05" min="0.05" required />
-            <span class="input-group-text">Mantis Days</span>
-          </div>
-          <div class="form-text">Your estimates are in days; Mantis counts in Mantis Days.</div>
-        </div>
-        <div class="mb-4">
-          <label class="form-label small" for="pfBase">Mantis link prefix</label>
-          <input
-            id="pfBase"
-            class="form-control"
-            autocomplete="off"
-            placeholder="https://…/view.php?id="
-          />
-          <div class="form-text text-break" id="pfBaseHint"></div>
-        </div>
-        <div class="mb-4">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="pfJira" />
-            <label class="form-check-label" for="pfJira">Use Jira links too</label>
-          </div>
-          <div class="form-text mt-0">Jira is only for the link — time is always logged in Mantis.</div>
-          <div id="pfJiraBox" class="mt-2">
-            <label class="form-label small" for="pfJiraBase">Jira link prefix</label>
-            <input
-              id="pfJiraBase"
-              class="form-control"
-              autocomplete="off"
-              placeholder="https://company.atlassian.net/browse/"
-            />
-            <div class="form-text text-break" id="pfJiraHint"></div>
-          </div>
-        </div>
-        <div class="dialog-buttons">
-          <button value="save" class="btn btn-primary" id="topicDlgSave">Save</button>
-          <button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
-        </div>
-      </form>
-    </dialog>
+		<!-- New topic / topic settings (js/dialogs/topic-dialog.js) -->
+		<dialog id="topicDlg" class="form-dlg">
+			<form method="dialog">
+				<h2 class="h5 mb-3" id="topicDlgTitle"></h2>
+				<div class="mb-3">
+					<label class="form-label small" for="pfTitle">Name</label>
+					<input id="pfTitle" class="form-control" required pattern=".*\S.*" autocomplete="off" placeholder="e.g. Hazardous Ticket Tracker" />
+				</div>
+				<div class="mb-3">
+					<label class="form-label small" for="pfRate">Rate</label>
+					<div class="input-group">
+						<span class="input-group-text">1 Day =</span>
+						<input id="pfRate" type="number" class="form-control" step="0.05" min="0.05" required />
+						<span class="input-group-text">Mantis Days</span>
+					</div>
+					<div class="form-text">Your estimates are in days; Mantis counts in Mantis Days.</div>
+				</div>
+				<div class="mb-4">
+					<label class="form-label small" for="pfBase">Mantis link prefix</label>
+					<input id="pfBase" class="form-control" autocomplete="off" placeholder="https://…/view.php?id=" />
+					<div class="form-text text-break" id="pfBaseHint"></div>
+				</div>
+				<div class="mb-4">
+					<div class="form-check form-switch">
+						<input class="form-check-input" type="checkbox" role="switch" id="pfJira" />
+						<label class="form-check-label" for="pfJira">Use Jira links too</label>
+					</div>
+					<div class="form-text mt-0">Jira is only for the link — time is always logged in Mantis.</div>
+					<div id="pfJiraBox" class="mt-2">
+						<label class="form-label small" for="pfJiraBase">Jira link prefix</label>
+						<input id="pfJiraBase" class="form-control" autocomplete="off" placeholder="https://company.atlassian.net/browse/" />
+						<div class="form-text text-break" id="pfJiraHint"></div>
+					</div>
+				</div>
+				<div class="dialog-buttons">
+					<button value="save" class="btn btn-primary" id="topicDlgSave">Save</button>
+					<button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
+				</div>
+			</form>
+		</dialog>
 
-    <!-- Search everything, Ctrl+K (js/dialogs/search-dialog.js) -->
-    <dialog id="searchDlg" class="search-dlg" aria-label="Search all tickets">
-      <div class="palette-box">
-        <div class="search-box palette-search">
-          <svg class="icon"><use href="#icon-search"></use></svg>
-          <input id="paletteInput" type="search" class="form-control" autocomplete="off" aria-label="Search all tickets" />
-        </div>
-        <div class="palette-list" id="paletteList" role="listbox"></div>
-        <div class="palette-help small text-body-secondary" id="paletteHelp"></div>
-      </div>
-    </dialog>
+		<!-- Search everything, Ctrl+K (js/dialogs/search-dialog.js) -->
+		<dialog id="searchDlg" class="search-dlg" aria-label="Search all tickets">
+			<div class="palette-box">
+				<div class="search-box palette-search">
+					<svg class="icon"><use href="#icon-search"></use></svg>
+					<input id="paletteInput" type="search" class="form-control" autocomplete="off" aria-label="Search all tickets" />
+				</div>
+				<div class="palette-list" id="paletteList" role="listbox"></div>
+				<div class="palette-help small text-body-secondary" id="paletteHelp"></div>
+			</div>
+		</dialog>
 
-    <!-- Recycle bin (js/dialogs/bin-dialog.js) -->
-    <dialog id="binDlg" class="form-dlg">
-      <h2 class="h5 mb-1">Recycle bin <span class="small fw-normal text-body-secondary" id="binCount"></span></h2>
-      <p class="small text-body-secondary mb-3">
-        Deleted tickets and topics stay here until you restore them or empty the bin.
-      </p>
-      <div class="bin-list" id="binList"></div>
-      <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-outline-danger me-auto" id="binEmpty">
-          <svg class="icon"><use href="#icon-trash"></use></svg>Empty the bin
-        </button>
-        <button type="button" class="btn btn-outline-secondary" data-close>Close</button>
-      </div>
-    </dialog>
+		<!-- Settings for the whole app (js/dialogs/settings-dialog.js) -->
+		<dialog id="settingsDlg">
+			<form method="dialog">
+				<h2 class="h5 mb-3">Settings</h2>
+				<div class="mb-4">
+					<label class="form-label small" for="sfDayTarget">A full working day</label>
+					<div class="input-group">
+						<button
+							type="button"
+							class="btn btn-outline-secondary"
+							data-step-for="sfDayTarget"
+							data-direction="-1"
+							aria-label="0.1 less"
+							tabindex="-1"
+						>
+							−
+						</button>
+						<input
+							id="sfDayTarget"
+							type="number"
+							class="form-control no-spinner text-center"
+							step="any"
+							min="0.1"
+							required
+							data-step="0.1"
+							data-lowest="0.1"
+						/>
+						<button
+							type="button"
+							class="btn btn-outline-secondary"
+							data-step-for="sfDayTarget"
+							data-direction="1"
+							aria-label="0.1 more"
+							tabindex="-1"
+						>
+							+
+						</button>
+						<span class="input-group-text">Mantis Days</span>
+					</div>
+					<div class="form-text">
+						Day totals are coloured:
+						<span class="day-under px-1 rounded">orange</span>
+						under a full day,
+						<span class="day-over px-1 rounded">red</span>
+						over it, no colour when exact. Nothing is blocked.
+					</div>
+				</div>
+				<div class="dialog-buttons">
+					<button value="save" class="btn btn-primary">Save</button>
+					<button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
+				</div>
+			</form>
+		</dialog>
 
-    <!-- Report for seniors (js/import-export/report-export.js) -->
-    <dialog id="reportDlg" class="wide-dlg">
-      <form method="dialog">
-        <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
-          <div class="me-auto">
-            <h2 class="h5 mb-1">Report</h2>
-            <p class="small text-body-secondary mb-0">
-              Tick the tickets to export. Times are in <b>days</b>, with Mantis Days (MD) under them.
-            </p>
-          </div>
-        </div>
-        <div class="report-mode mb-3">
-          <span class="small fw-semibold me-1">List each ticket in:</span>
-          <div class="btn-group btn-group-sm" role="group" aria-label="How tickets are put in months">
-            <input type="radio" class="btn-check" name="reportMode" id="reportModeLast" />
-            <label class="btn btn-outline-primary" for="reportModeLast">the month of its last log</label>
-            <input type="radio" class="btn-check" name="reportMode" id="reportModeSplit" />
-            <label class="btn btn-outline-primary" for="reportModeSplit">every month it has time in</label>
-          </div>
-          <div class="form-text mt-1" id="reportModeHint"></div>
-        </div>
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <div class="search-box me-auto">
-            <svg class="icon"><use href="#icon-search"></use></svg>
-            <input
-              type="search"
-              id="reportSearch"
-              class="form-control form-control-sm"
-              placeholder="Search title, Mantis #, topic, notes…"
-              aria-label="Search the tickets in the report"
-            />
-          </div>
-          <div class="small text-nowrap">
-            Select
-            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-pick-all="yes">all</button>
-            /
-            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-pick-all="no">none</button>
-          </div>
-        </div>
-        <div class="report-list" id="reportList"></div>
-        <p class="small text-body-secondary mt-2 mb-0" id="reportNoMatch" hidden>No tickets match the search.</p>
-        <div class="small my-3" id="reportSummary"></div>
-        <div class="dialog-buttons">
-          <button value="save" class="btn btn-primary" id="reportExport">
-            <svg class="icon"><use href="#icon-download"></use></svg>Export CSV
-          </button>
-          <button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
-        </div>
-      </form>
-    </dialog>
+		<!-- Recycle bin (js/dialogs/bin-dialog.js) -->
+		<dialog id="binDlg" class="form-dlg">
+			<h2 class="h5 mb-1">
+				Recycle bin
+				<span class="small fw-normal text-body-secondary" id="binCount"></span>
+			</h2>
+			<p class="small text-body-secondary mb-3">Deleted tickets and topics stay here until you restore them or empty the bin.</p>
+			<div class="bin-list" id="binList"></div>
+			<div class="d-flex gap-2 mt-3">
+				<button type="button" class="btn btn-outline-danger me-auto" id="binEmpty">
+					<svg class="icon"><use href="#icon-trash"></use></svg>
+					Empty the bin
+				</button>
+				<button type="button" class="btn btn-outline-secondary" data-close>Close</button>
+			</div>
+		</dialog>
 
-    <!-- Add / edit a ticket (js/dialogs/ticket-dialog.js).
+		<!-- Report for seniors (js/import-export/report-export.js) -->
+		<dialog id="reportDlg" class="wide-dlg">
+			<form method="dialog">
+				<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+					<div class="me-auto">
+						<h2 class="h5 mb-1">Report</h2>
+						<p class="small text-body-secondary mb-0">
+							Tick the tickets to export. Times are in
+							<b>days</b>
+							, with Mantis Days (MD) under them.
+						</p>
+					</div>
+				</div>
+				<div class="report-mode mb-3">
+					<span class="small fw-semibold me-1">List each ticket in:</span>
+					<div class="btn-group btn-group-sm" role="group" aria-label="How tickets are put in months">
+						<input type="radio" class="btn-check" name="reportMode" id="reportModeLast" />
+						<label class="btn btn-outline-primary" for="reportModeLast">the month of its last log</label>
+						<input type="radio" class="btn-check" name="reportMode" id="reportModeSplit" />
+						<label class="btn btn-outline-primary" for="reportModeSplit">every month it has time in</label>
+					</div>
+					<div class="form-text mt-1" id="reportModeHint"></div>
+				</div>
+				<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+					<div class="search-box me-auto">
+						<svg class="icon"><use href="#icon-search"></use></svg>
+						<input
+							type="search"
+							id="reportSearch"
+							class="form-control form-control-sm"
+							placeholder="Search title, Mantis #, topic, notes…"
+							aria-label="Search the tickets in the report"
+						/>
+					</div>
+					<div class="small text-nowrap">
+						Select
+						<button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-pick-all="yes">all</button>
+						/
+						<button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-pick-all="no">none</button>
+					</div>
+				</div>
+				<div class="report-list" id="reportList"></div>
+				<p class="small text-body-secondary mt-2 mb-0" id="reportNoMatch" hidden>No tickets match the search.</p>
+				<div class="small my-3" id="reportSummary"></div>
+				<div class="dialog-buttons">
+					<button value="save" class="btn btn-primary" id="reportExport">
+						<svg class="icon"><use href="#icon-download"></use></svg>
+						Export CSV
+					</button>
+					<button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
+				</div>
+			</form>
+		</dialog>
+
+		<!-- Add / edit a ticket (js/dialogs/ticket-dialog.js).
          Save is the first button, so pressing Enter saves. -->
-    <dialog id="ticketDlg" class="form-dlg">
-      <form method="dialog">
-        <h2 class="h5 mb-3" id="ticketDlgTitle"></h2>
-        <div class="mb-3">
-          <label class="form-label small" for="tfTicket">Ticket</label>
-          <input
-            id="tfTicket"
-            class="form-control"
-            required
-            autocomplete="off"
-            placeholder="5689 - title"
-          />
-          <div class="form-text" id="tfTicketHint">A number at the start fills in the Mantis #.</div>
-        </div>
-        <div class="row g-3 mb-3">
-          <div class="col-sm-6">
-            <label class="form-label small" for="tfMantis">Mantis #</label>
-            <input
-              id="tfMantis"
-              class="form-control"
-              autocomplete="off"
-              placeholder="number or link"
-            />
-          </div>
-          <!-- Only shown when the topic uses Jira (Topic settings) -->
-          <div class="col-sm-6" id="tfJiraBox">
-            <label class="form-label small" for="tfJira">Jira key</label>
-            <input
-              id="tfJira"
-              class="form-control"
-              autocomplete="off"
-              placeholder="PROJ-123, 123 or link"
-            />
-          </div>
-        </div>
-        <div class="row g-3 mb-3">
-          <div class="col-sm-6">
-            <label class="form-label small" for="tfDev">Estimate (days)</label>
-            <div class="input-group">
-              <button type="button" class="btn btn-outline-secondary" data-step-for="tfDev" data-direction="-1" aria-label="0.5 day less" tabindex="-1">−</button>
-              <input id="tfDev" type="number" class="form-control no-spinner text-center" step="any" min="0" required data-step="0.5" data-lowest="0" />
-              <button type="button" class="btn btn-outline-secondary" data-step-for="tfDev" data-direction="1" aria-label="0.5 day more" tabindex="-1">+</button>
-            </div>
-            <div class="form-text" id="tfDevHint"></div>
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label small" for="tfStatus">Status</label>
-            <select id="tfStatus" class="form-select"></select>
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small" for="tfTags">Tags</label>
-          <input
-            id="tfTags"
-            class="form-control"
-            autocomplete="off"
-            placeholder="e.g. bug, extraction (separate with commas)"
-          />
-          <div class="tag-suggestions mt-2" id="tfTagSuggestions"></div>
-        </div>
-        <div class="mb-4">
-          <label class="form-label small" for="tfNotes">Notes</label>
-          <textarea
-            id="tfNotes"
-            class="form-control"
-            rows="3"
-            placeholder="e.g. waiting for DBA, deployed in UAT on 12/11…"
-          ></textarea>
-        </div>
-        <div class="dialog-buttons">
-          <button value="save" class="btn btn-primary" id="ticketDlgSave">Save</button>
-          <button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
-        </div>
-      </form>
-    </dialog>
+		<dialog id="ticketDlg" class="form-dlg">
+			<form method="dialog">
+				<h2 class="h5 mb-3" id="ticketDlgTitle"></h2>
+				<div class="mb-3">
+					<label class="form-label small" for="tfTicket">Ticket</label>
+					<input id="tfTicket" class="form-control" required autocomplete="off" placeholder="5689 - title" />
+					<div class="form-text" id="tfTicketHint">A number at the start fills in the Mantis #.</div>
+				</div>
+				<div class="row g-3 mb-3">
+					<div class="col-sm-6">
+						<label class="form-label small" for="tfMantis">Mantis #</label>
+						<input id="tfMantis" class="form-control" autocomplete="off" placeholder="number or link" />
+					</div>
+					<!-- Only shown when the topic uses Jira (Topic settings) -->
+					<div class="col-sm-6" id="tfJiraBox">
+						<label class="form-label small" for="tfJira">Jira key</label>
+						<input id="tfJira" class="form-control" autocomplete="off" placeholder="PROJ-123, 123 or link" />
+					</div>
+				</div>
+				<div class="row g-3 mb-3">
+					<div class="col-sm-6">
+						<label class="form-label small" for="tfDev">Estimate (days)</label>
+						<div class="input-group">
+							<button
+								type="button"
+								class="btn btn-outline-secondary"
+								data-step-for="tfDev"
+								data-direction="-1"
+								aria-label="0.5 day less"
+								tabindex="-1"
+							>
+								−
+							</button>
+							<input
+								id="tfDev"
+								type="number"
+								class="form-control no-spinner text-center"
+								step="any"
+								min="0"
+								required
+								data-step="0.5"
+								data-lowest="0"
+							/>
+							<button
+								type="button"
+								class="btn btn-outline-secondary"
+								data-step-for="tfDev"
+								data-direction="1"
+								aria-label="0.5 day more"
+								tabindex="-1"
+							>
+								+
+							</button>
+						</div>
+						<div class="form-text" id="tfDevHint"></div>
+					</div>
+					<div class="col-sm-6">
+						<label class="form-label small" for="tfStatus">Status</label>
+						<select id="tfStatus" class="form-select"></select>
+					</div>
+				</div>
+				<div class="mb-3">
+					<label class="form-label small" for="tfTags">Tags</label>
+					<input id="tfTags" class="form-control" autocomplete="off" placeholder="e.g. bug, extraction (separate with commas)" />
+					<div class="tag-suggestions mt-2" id="tfTagSuggestions"></div>
+				</div>
+				<div class="mb-4">
+					<label class="form-label small" for="tfNotes">Notes</label>
+					<textarea id="tfNotes" class="form-control" rows="3" placeholder="e.g. waiting for DBA, deployed in UAT on 12/11…"></textarea>
+				</div>
+				<div class="dialog-buttons">
+					<button value="save" class="btn btn-primary" id="ticketDlgSave">Save</button>
+					<button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
+				</div>
+			</form>
+		</dialog>
 
-    <!-- Log time / edit one daily log (js/dialogs/log-dialog.js) -->
-    <dialog id="logDlg" class="form-dlg">
-      <form method="dialog">
-        <h2 class="h5 mb-1" id="logDlgTitle"></h2>
-        <p class="small mb-3 text-break">
-          <span id="logDlgTicket" class="fw-semibold"></span>
-          <span class="text-body-secondary"> · <span id="logDlgTopic"></span></span>
-        </p>
-        <div class="mb-3">
-          <label class="form-label small" for="lfMd">Mantis Days</label>
-          <div class="input-group">
-            <button type="button" class="btn btn-outline-secondary" data-step-for="lfMd" data-direction="-1" aria-label="0.1 less" tabindex="-1">−</button>
-            <input id="lfMd" type="number" class="form-control no-spinner text-center" step="any" min="0.01" required data-step="0.1" data-lowest="0.1" />
-            <button type="button" class="btn btn-outline-secondary" data-step-for="lfMd" data-direction="1" aria-label="0.1 more" tabindex="-1">+</button>
-          </div>
-          <div class="quick-picks mt-2" id="lfMdPicks"></div>
-          <div class="form-text" id="lfMdHint"></div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small" for="lfDate">Date</label>
-          <div class="d-flex gap-2">
-            <input id="lfDate" type="date" class="form-control" required />
-            <button type="button" class="btn btn-outline-secondary" data-date="today">Today</button>
-            <button type="button" class="btn btn-outline-secondary" data-date="yesterday">Yesterday</button>
-          </div>
-          <div class="form-text" id="lfDateHint"></div>
-        </div>
-        <div class="mb-4">
-          <label class="form-label small" for="lfNote">Note</label>
-          <input
-            id="lfNote"
-            class="form-control"
-            autocomplete="off"
-            placeholder="What was done (optional)"
-          />
-        </div>
-        <div class="dialog-buttons">
-          <button value="save" class="btn btn-primary">Save</button>
-          <button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
-        </div>
-      </form>
-    </dialog>
+		<!-- Log time / edit one daily log (js/dialogs/log-dialog.js) -->
+		<dialog id="logDlg" class="form-dlg">
+			<form method="dialog">
+				<h2 class="h5 mb-1" id="logDlgTitle"></h2>
+				<p class="small mb-3 text-break">
+					<span id="logDlgTicket" class="fw-semibold"></span>
+					<span class="text-body-secondary">
+						·
+						<span id="logDlgTopic"></span>
+					</span>
+				</p>
+				<div class="mb-3">
+					<label class="form-label small" for="lfMd">Mantis Days</label>
+					<div class="input-group">
+						<button type="button" class="btn btn-outline-secondary" data-step-for="lfMd" data-direction="-1" aria-label="0.1 less" tabindex="-1">
+							−
+						</button>
+						<input
+							id="lfMd"
+							type="number"
+							class="form-control no-spinner text-center"
+							step="any"
+							min="0.01"
+							required
+							data-step="0.1"
+							data-lowest="0.1"
+						/>
+						<button type="button" class="btn btn-outline-secondary" data-step-for="lfMd" data-direction="1" aria-label="0.1 more" tabindex="-1">
+							+
+						</button>
+					</div>
+					<div class="quick-picks mt-2" id="lfMdPicks"></div>
+					<div class="form-text" id="lfMdHint"></div>
+				</div>
+				<div class="mb-3">
+					<label class="form-label small" for="lfDate">Date</label>
+					<div class="d-flex gap-2">
+						<input id="lfDate" type="date" class="form-control" required />
+						<button type="button" class="btn btn-outline-secondary" data-date="today">Today</button>
+						<button type="button" class="btn btn-outline-secondary" data-date="yesterday">Yesterday</button>
+					</div>
+					<div class="form-text" id="lfDateHint"></div>
+				</div>
+				<div class="mb-4">
+					<label class="form-label small" for="lfNote">Note</label>
+					<input id="lfNote" class="form-control" autocomplete="off" placeholder="What was done (optional)" />
+				</div>
+				<div class="dialog-buttons">
+					<button value="save" class="btn btn-primary">Save</button>
+					<button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
+				</div>
+			</form>
+		</dialog>
 
-    <!-- =========================================================
+		<!-- =========================================================
          SCRIPTS
          Plain scripts (not modules), so the page also works when you
          open the file directly from your disk.
@@ -549,72 +764,74 @@
          See README.md for what each folder does.
          ========================================================= -->
 
-    <!-- 1. Fixed settings and small helpers -->
-    <script src="js/setup/settings.js"></script>
-    <script src="js/helpers/page.js"></script>
-    <script src="js/helpers/numbers.js"></script>
-    <script src="js/helpers/text.js"></script>
-    <script src="js/helpers/dates.js"></script>
-    <script src="js/helpers/mantis.js"></script>
-    <script src="js/helpers/jira.js"></script>
-    <script src="js/helpers/tags.js"></script>
-    <script src="js/helpers/files-and-clipboard.js"></script>
+		<!-- 1. Fixed settings and small helpers -->
+		<script src="js/setup/settings.js"></script>
+		<script src="js/helpers/page.js"></script>
+		<script src="js/helpers/numbers.js"></script>
+		<script src="js/helpers/text.js"></script>
+		<script src="js/helpers/dates.js"></script>
+		<script src="js/helpers/mantis.js"></script>
+		<script src="js/helpers/jira.js"></script>
+		<script src="js/helpers/tags.js"></script>
+		<script src="js/helpers/files-and-clipboard.js"></script>
 
-    <!-- 2. Data: ticket maths, cleaning, saving, and the app's memory
+		<!-- 2. Data: ticket maths, cleaning, saving, and the app's memory
             (app-state.js reads the saved data right away, so it comes last) -->
-    <script src="js/data/ticket-math.js"></script>
-    <script src="js/data/clean-data.js"></script>
-    <script src="js/data/storage.js"></script>
-    <script src="js/data/app-state.js"></script>
-    <script src="js/data/recycle-bin.js"></script>
+		<script src="js/data/ticket-math.js"></script>
+		<script src="js/data/clean-data.js"></script>
+		<script src="js/data/storage.js"></script>
+		<script src="js/data/app-state.js"></script>
+		<script src="js/data/recycle-bin.js"></script>
 
-    <!-- 3. Pieces used on both pages -->
-    <script src="js/shared-ui/icons.js"></script>
-    <script src="js/shared-ui/theme-button.js"></script>
-    <script src="js/shared-ui/summary-card.js"></script>
-    <script src="js/shared-ui/toast-and-undo.js"></script>
-    <script src="js/shared-ui/menu.js"></script>
-    <script src="js/shared-ui/questions.js"></script>
-    <script src="js/shared-ui/ticket-bits.js"></script>
-    <script src="js/shared-ui/keyboard-shortcuts.js"></script>
-    <script src="js/shared-ui/number-steppers.js"></script>
+		<!-- 3. Pieces used on both pages -->
+		<script src="js/shared-ui/icons.js"></script>
+		<script src="js/shared-ui/theme-button.js"></script>
+		<script src="js/shared-ui/summary-card.js"></script>
+		<script src="js/shared-ui/toast-and-undo.js"></script>
+		<script src="js/shared-ui/menu.js"></script>
+		<script src="js/shared-ui/questions.js"></script>
+		<script src="js/shared-ui/ticket-bits.js"></script>
+		<script src="js/shared-ui/day-target.js"></script>
+		<script src="js/shared-ui/keyboard-shortcuts.js"></script>
+		<script src="js/shared-ui/number-steppers.js"></script>
 
-    <!-- 4. Backups -->
-    <script src="js/backup/file-memory.js"></script>
-    <script src="js/backup/auto-save-file.js"></script>
-    <script src="js/backup/restore.js"></script>
-    <script src="js/backup/backup-status.js"></script>
+		<!-- 4. Backups -->
+		<script src="js/backup/file-memory.js"></script>
+		<script src="js/backup/auto-save-file.js"></script>
+		<script src="js/backup/restore.js"></script>
+		<script src="js/backup/backup-status.js"></script>
 
-    <!-- 5. Form dialogs: topic, ticket, log time -->
-    <script src="js/dialogs/topic-dialog.js"></script>
-    <script src="js/dialogs/ticket-dialog.js"></script>
-    <script src="js/dialogs/log-dialog.js"></script>
-    <script src="js/dialogs/bin-dialog.js"></script>
-    <script src="js/dialogs/search-dialog.js"></script>
+		<!-- 5. Form dialogs: topic, ticket, log time -->
+		<script src="js/dialogs/topic-dialog.js"></script>
+		<script src="js/dialogs/ticket-dialog.js"></script>
+		<script src="js/dialogs/log-dialog.js"></script>
+		<script src="js/dialogs/bin-dialog.js"></script>
+		<script src="js/dialogs/search-dialog.js"></script>
+		<script src="js/dialogs/settings-dialog.js"></script>
 
-    <!-- 6. Home page -->
-    <script src="js/home-page/topic-card.js"></script>
-    <script src="js/home-page/working-on.js"></script>
-    <script src="js/home-page/home-page.js"></script>
-    <script src="js/home-page/home-page-buttons.js"></script>
+		<!-- 6. Home page -->
+		<script src="js/home-page/topic-card.js"></script>
+		<script src="js/home-page/working-on.js"></script>
+		<script src="js/home-page/home-page.js"></script>
+		<script src="js/home-page/home-page-buttons.js"></script>
 
-    <!-- 7. Topic page -->
-    <script src="js/topic-page/search-filter-sort.js"></script>
-    <script src="js/topic-page/table-rows.js"></script>
-    <script src="js/topic-page/topic-page.js"></script>
-    <script src="js/topic-page/ticket-buttons.js"></script>
-    <script src="js/topic-page/reorder-tickets.js"></script>
-    <script src="js/topic-page/topic-header.js"></script>
+		<!-- 7. Topic page -->
+		<script src="js/topic-page/search-filter-sort.js"></script>
+		<script src="js/topic-page/table-rows.js"></script>
+		<script src="js/topic-page/topic-page.js"></script>
+		<script src="js/topic-page/ticket-buttons.js"></script>
+		<script src="js/topic-page/reorder-tickets.js"></script>
+		<script src="js/topic-page/topic-header.js"></script>
 
-    <!-- 7b. Timesheet page -->
-    <script src="js/timesheet/timesheet-page.js"></script>
+		<!-- 7b. Timesheet page -->
+		<script src="js/timesheet/timesheet-page.js"></script>
 
-    <!-- 8. Import and export -->
-    <script src="js/import-export/import-file.js"></script>
-    <script src="js/import-export/reports.js"></script>
-    <script src="js/import-export/report-export.js"></script>
+		<!-- 8. Import and export -->
+		<script src="js/import-export/import-file.js"></script>
+		<script src="js/import-export/reports.js"></script>
+		<script src="js/import-export/report-export.js"></script>
 
-    <!-- 9. Start! (always last) -->
-    <script src="js/start-app.js"></script>
-  </body>
+		<!-- 9. Start! (always last) -->
+		<script src="js/start-app.js"></script>
+	</body>
 </html>

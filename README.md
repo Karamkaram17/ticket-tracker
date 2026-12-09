@@ -3,7 +3,7 @@
 A small app to follow Mantis tickets: estimates, daily time logs, and how much time is left or saved.
 
 **To use it:** open `ticket-tracker.html` in your browser. There is nothing to install.
-(Everything works in any modern browser. *Auto-save to a file* needs Chrome or Edge.)
+(Everything works in any modern browser. _Auto-save to a file_ needs Chrome or Edge.)
 Your data stays in the browser. Use the backup button at the top to export it or link an auto-save file.
 
 ## Folders
@@ -42,37 +42,39 @@ js/
 
 ## Where do I change…?
 
-| I want to change…                          | Look in                               |
-| ------------------------------------------ | ------------------------------------- |
-| the statuses, or the default rate / link   | `js/setup/settings.js`                |
-| how Jira keys and links work               | `js/helpers/jira.js`                  |
-| when two tickets count as "the same"       | `isSameWork` in `js/data/ticket-math.js` |
-| how Rest, Saved or the totals are counted  | `js/data/ticket-math.js`              |
-| what the data looks like                   | `js/data/app-state.js` (top comment)  |
-| a column or a button in the table          | `js/topic-page/table-rows.js`         |
-| what a table button or a row's ⋯ menu does | `js/topic-page/ticket-buttons.js`     |
-| the summary cards or the status chips      | `js/topic-page/topic-page.js`         |
-| the ⋯ menu at the top of a topic           | `js/topic-page/topic-header.js`       |
-| what clicking a row does                   | `js/topic-page/ticket-buttons.js`     |
-| "Working on" on the home page              | `js/home-page/working-on.js`          |
-| a topic card or its ⋯ menu                 | `js/home-page/`                       |
-| the add / edit ticket window               | `js/dialogs/ticket-dialog.js`         |
-| the log time window (quick amounts…)       | `js/dialogs/log-dialog.js`            |
-| the new topic / topic settings window      | `js/dialogs/topic-dialog.js`          |
-| the status label and its menu              | `js/shared-ui/ticket-bits.js`         |
-| an icon                                    | `js/shared-ui/icons.js`               |
-| keyboard shortcuts                         | `js/shared-ui/keyboard-shortcuts.js`  |
-| the − / + number boxes (steps of 0.1, 0.5) | `js/shared-ui/number-steppers.js`     |
-| folding "Working on" (and other prefs)     | `js/data/storage.js` (preferences)    |
-| tags (colours, cleaning)                   | `js/helpers/tags.js`                  |
-| the timesheet page (read only)             | `js/timesheet/timesheet-page.js`      |
-| search everything (Ctrl+K)                 | `js/dialogs/search-dialog.js`         |
+| I want to change…                          | Look in                                              |
+| ------------------------------------------ | ---------------------------------------------------- |
+| the statuses, or the default rate / link   | `js/setup/settings.js`                               |
+| the Settings window (full day target)      | `js/dialogs/settings-dialog.js`                      |
+| orange / red day totals                    | `js/shared-ui/day-target.js`                         |
+| how Jira keys and links work               | `js/helpers/jira.js`                                 |
+| when two tickets count as "the same"       | `isSameWork` in `js/data/ticket-math.js`             |
+| how Rest, Saved or the totals are counted  | `js/data/ticket-math.js`                             |
+| what the data looks like                   | `js/data/app-state.js` (top comment)                 |
+| a column or a button in the table          | `js/topic-page/table-rows.js`                        |
+| what a table button or a row's ⋯ menu does | `js/topic-page/ticket-buttons.js`                    |
+| the summary cards or the status chips      | `js/topic-page/topic-page.js`                        |
+| the ⋯ menu at the top of a topic           | `js/topic-page/topic-header.js`                      |
+| what clicking a row does                   | `js/topic-page/ticket-buttons.js`                    |
+| "Working on" on the home page              | `js/home-page/working-on.js`                         |
+| a topic card or its ⋯ menu                 | `js/home-page/`                                      |
+| the add / edit ticket window               | `js/dialogs/ticket-dialog.js`                        |
+| the log time window (quick amounts…)       | `js/dialogs/log-dialog.js`                           |
+| the new topic / topic settings window      | `js/dialogs/topic-dialog.js`                         |
+| the status label and its menu              | `js/shared-ui/ticket-bits.js`                        |
+| an icon                                    | `js/shared-ui/icons.js`                              |
+| keyboard shortcuts                         | `js/shared-ui/keyboard-shortcuts.js`                 |
+| the − / + number boxes (steps of 0.1, 0.5) | `js/shared-ui/number-steppers.js`                    |
+| folding "Working on" (and other prefs)     | `js/data/storage.js` (preferences)                   |
+| tags (colours, cleaning)                   | `js/helpers/tags.js`                                 |
+| the timesheet page (read only)             | `js/timesheet/timesheet-page.js`                     |
+| search everything (Ctrl+K)                 | `js/dialogs/search-dialog.js`                        |
 | the recycle bin                            | `js/data/recycle-bin.js`, `js/dialogs/bin-dialog.js` |
-| the backup button                          | `js/backup/backup-status.js`          |
-| restoring from the auto-save file / a file | `js/backup/restore.js`                |
-| Copy summary or CSV                        | `js/import-export/reports.js`         |
-| the Report window (days + MD, by month)    | `js/import-export/report-export.js`   |
-| colours and sizes                          | `css/`                                |
+| the backup button                          | `js/backup/backup-status.js`                         |
+| restoring from the auto-save file / a file | `js/backup/restore.js`                               |
+| Copy summary or CSV                        | `js/import-export/reports.js`                        |
+| the Report window (days + MD, by month)    | `js/import-export/report-export.js`                  |
+| colours and sizes                          | `css/`                                               |
 
 ## Keyboard
 
@@ -93,6 +95,7 @@ js/
 - **rate**: how many Mantis Days one of your days is worth (for example 0.8)
 - **tags**: short words on a ticket (`ticket.tags`, like `["bug"]`)
 - **trash**: the recycle bin (`appData.trash`): deleted tickets and topics, until you empty it
+- **settings**: app-wide settings (`appData.settings.dayTarget` = a full day in Mantis Days)
 - **savedAt**: when the data was last saved, to tell whether the auto-save file is newer than the browser
 - **currentPage**: `"home"`, `"topic"` or `"timesheet"`
 - **openTopic**: the topic whose page is open (`null` on the other pages)

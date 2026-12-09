@@ -7,19 +7,19 @@
 // ============================================================
 
 (function () {
-  let theme = null;
+	let theme = null;
 
-  try {
-    // Same name as THEME_KEY in settings.js (that file is not loaded yet)
-    theme = localStorage.getItem("z-ticket-tracker-theme");
-  } catch (error) {
-    // The browser blocks storage: we just use the computer's setting
-  }
+	try {
+		// Same name as THEME_KEY in settings.js (that file is not loaded yet)
+		theme = localStorage.getItem('z-ticket-tracker-theme');
+	} catch (error) {
+		// The browser blocks storage: we just use the computer's setting
+	}
 
-  if (theme !== "light" && theme !== "dark") {
-    const computerIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
-    theme = computerIsDark ? "dark" : "light";
-  }
+	if (theme !== 'light' && theme !== 'dark') {
+		const computerIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
+		theme = computerIsDark ? 'dark' : 'light';
+	}
 
-  document.documentElement.dataset.bsTheme = theme;
+	document.documentElement.dataset.bsTheme = theme;
 })();

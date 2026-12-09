@@ -5,418 +5,422 @@
 
 /* ---------- Title ---------- */
 .topic-title {
-  word-break: break-word;
+	word-break: break-word;
 }
 
 /* ---------- Toolbar ---------- */
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-bottom: 0.75rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	margin-bottom: 0.75rem;
 }
 .search-box {
-  position: relative;
-  width: 280px;
-  max-width: 100%;
+	position: relative;
+	width: 280px;
+	max-width: 100%;
 }
 .search-box .icon {
-  position: absolute;
-  left: 0.6rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--bs-secondary-color);
-  pointer-events: none;
+	position: absolute;
+	left: 0.6rem;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--bs-secondary-color);
+	pointer-events: none;
 }
 .search-box input {
-  padding-left: 2rem;
+	padding-left: 2rem;
 }
 
 /* Status chips: All 5 · Open 3 · In progress 2 … */
 .status-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
 }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.65rem;
-  border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
-  background: var(--bs-body-bg);
-  color: var(--bs-body-color);
-  font-size: 0.8rem;
-  line-height: 1.4;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.65rem;
+	border: 1px solid var(--bs-border-color);
+	border-radius: 999px;
+	background: var(--bs-body-bg);
+	color: var(--bs-body-color);
+	font-size: 0.8rem;
+	line-height: 1.4;
 }
 .chip:hover {
-  border-color: var(--bs-primary-border-subtle);
+	border-color: var(--bs-primary-border-subtle);
 }
 .chip-count {
-  color: var(--bs-secondary-color);
-  font-variant-numeric: tabular-nums;
+	color: var(--bs-secondary-color);
+	font-variant-numeric: tabular-nums;
 }
 .chip.active {
-  background: var(--bs-primary);
-  border-color: var(--bs-primary);
-  color: #fff;
+	background: var(--bs-primary);
+	border-color: var(--bs-primary);
+	color: #fff;
 }
 .chip.active .chip-count {
-  color: rgba(255, 255, 255, 0.8);
+	color: rgba(255, 255, 255, 0.8);
 }
 
 /* ---------- The tickets table ---------- */
 .table-card {
-  overflow: hidden;
+	overflow: hidden;
 }
 .tickets {
-  min-width: 1000px;
-  --bs-table-border-color: var(--bs-border-color-translucent);
+	min-width: 1000px;
+	--bs-table-border-color: var(--bs-border-color-translucent);
 }
 .tickets > thead th {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--bs-secondary-color);
-  white-space: nowrap;
-  padding-top: 0.6rem;
-  padding-bottom: 0.6rem;
-  --bs-table-bg-type: var(--bs-tertiary-bg);
+	font-size: 0.7rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--bs-secondary-color);
+	white-space: nowrap;
+	padding-top: 0.6rem;
+	padding-bottom: 0.6rem;
+	--bs-table-bg-type: var(--bs-tertiary-bg);
 }
 .tickets .drag-col {
-  width: 28px;
+	width: 28px;
 }
 .tickets .actions-col {
-  width: 150px;
+	width: 150px;
 }
 .tickets > tbody > tr > td {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
 }
 .tickets tfoot td {
-  font-weight: 600;
-  border-top: 2px solid var(--bs-border-color);
-  border-bottom: 0;
+	font-weight: 600;
+	border-top: 2px solid var(--bs-border-color);
+	border-bottom: 0;
 }
 
 /* Numbers: right-aligned, all digits the same width, small grey second line */
 .tickets td.num {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 }
 /* "days" / "MD" after a number, and in the column titles */
 .tickets .unit,
 .tickets .th-unit {
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: var(--bs-secondary-color);
-  text-transform: none;
-  letter-spacing: 0;
+	font-size: 0.72rem;
+	font-weight: 400;
+	color: var(--bs-secondary-color);
+	text-transform: none;
+	letter-spacing: 0;
 }
 .tickets .sub {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: var(--bs-secondary-color);
-  line-height: 1.25;
+	display: block;
+	font-size: 0.72rem;
+	font-weight: 400;
+	color: var(--bs-secondary-color);
+	line-height: 1.25;
 }
 .tickets td.date,
-.tickets th[data-sort="start"],
-.tickets th[data-sort="end"] {
-  white-space: nowrap;
-  padding-left: 1rem;
+.tickets th[data-sort='start'],
+.tickets th[data-sort='end'] {
+	white-space: nowrap;
+	padding-left: 1rem;
 }
 .tickets td.date {
-  font-size: 0.85rem;
+	font-size: 0.85rem;
 }
 
 /* Column titles you can click to sort, with ▲ / ▼ */
 .tickets th[data-sort] {
-  cursor: pointer;
-  user-select: none;
+	cursor: pointer;
+	user-select: none;
 }
 .tickets th[data-sort]:hover {
-  color: var(--bs-primary);
+	color: var(--bs-primary);
 }
 .tickets th.asc,
 .tickets th.desc {
-  color: var(--bs-emphasis-color);
+	color: var(--bs-emphasis-color);
 }
 .tickets th.asc::after {
-  content: " ▲";
+	content: ' ▲';
 }
 .tickets th.desc::after {
-  content: " ▼";
+	content: ' ▼';
 }
 
 /* ---------- Rows ---------- */
 /* Pointing at a row lights it up a little. Click it to show its notes & logs. */
 .tickets > tbody > tr[data-id] {
-  cursor: pointer;
+	cursor: pointer;
 }
 .tickets > tbody > tr[data-id]:hover {
-  --bs-table-bg-state: var(--bs-tertiary-bg);
+	--bs-table-bg-state: var(--bs-tertiary-bg);
 }
 
 /* A coloured line on the left of each row shows its status */
 .tickets > tbody > tr[data-id] > td:first-child {
-  box-shadow:
-    inset 3px 0 0 var(--row-colour, transparent),
-    inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
+	box-shadow:
+		inset 3px 0 0 var(--row-colour, transparent),
+		inset 0 0 0 9999px
+			var(
+				--bs-table-bg-state,
+				var(--bs-table-bg-type, var(--bs-table-accent-bg))
+			);
 }
 tr.st-todo {
-  --row-colour: var(--bs-secondary-border-subtle);
+	--row-colour: var(--bs-secondary-border-subtle);
 }
 tr.st-progress {
-  --row-colour: var(--bs-primary);
+	--row-colour: var(--bs-primary);
 }
 tr.st-blocked {
-  --row-colour: var(--bs-danger);
-  --bs-table-bg-type: var(--bs-danger-bg-subtle); /* blocked rows stand out */
+	--row-colour: var(--bs-danger);
+	--bs-table-bg-type: var(--bs-danger-bg-subtle); /* blocked rows stand out */
 }
 tr.st-waiting {
-  --row-colour: var(--bs-warning);
+	--row-colour: var(--bs-warning);
 }
 tr.st-uat {
-  --row-colour: var(--bs-info);
+	--row-colour: var(--bs-info);
 }
 tr.st-done {
-  --row-colour: var(--bs-success);
+	--row-colour: var(--bs-success);
 }
 
 /* Done tickets are finished: grey, so the open work stands out */
 tr.done > td,
 tr.done .mantis-link {
-  color: var(--bs-secondary-color);
+	color: var(--bs-secondary-color);
 }
 tr.locked td.rest {
-  color: var(--bs-success-text-emphasis);
+	color: var(--bs-success-text-emphasis);
 }
 
 .ticket-cell {
-  min-width: 240px;
+	min-width: 240px;
 }
 .ticket-title {
-  padding-top: 0.2rem;
-  word-break: break-word;
+	padding-top: 0.2rem;
+	word-break: break-word;
 }
 .notes-mark {
-  color: var(--bs-secondary-color);
-  padding-top: 0.15rem;
-  cursor: help;
+	color: var(--bs-secondary-color);
+	padding-top: 0.15rem;
+	cursor: help;
 }
 
 /* ▸ turns into ▾ when the details are open */
 .expand-btn {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex-shrink: 0;
+	width: 1.5rem;
+	height: 1.5rem;
+	flex-shrink: 0;
 }
 .expand-btn .icon {
-  transition: transform 0.15s;
+	transition: transform 0.15s;
 }
-.expand-btn[aria-expanded="true"] {
-  color: var(--bs-primary);
+.expand-btn[aria-expanded='true'] {
+	color: var(--bs-primary);
 }
-.expand-btn[aria-expanded="true"] .icon {
-  transform: rotate(90deg);
+.expand-btn[aria-expanded='true'] .icon {
+	transform: rotate(90deg);
 }
 
 /* Mantis number: a link, and a copy button that shows when you point at the row */
 .mantis-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	text-decoration: none;
 }
 .mantis-link .icon {
-  width: 0.8em;
-  height: 0.8em;
-  opacity: 0.6;
+	width: 0.8em;
+	height: 0.8em;
+	opacity: 0.6;
 }
 .mantis-link:hover {
-  text-decoration: underline;
+	text-decoration: underline;
 }
 .copy-btn {
-  width: 1.6rem;
-  height: 1.6rem;
-  opacity: 0;
+	width: 1.6rem;
+	height: 1.6rem;
+	opacity: 0;
 }
 /* The Jira key, under the Mantis number */
 .links-cell .jira-line {
-  font-size: 0.8rem;
-  line-height: 1.2;
+	font-size: 0.8rem;
+	line-height: 1.2;
 }
 .links-cell .jira-line .copy-btn {
-  width: 1.3rem;
-  height: 1.3rem;
+	width: 1.3rem;
+	height: 1.3rem;
 }
 tr:hover .copy-btn,
 .copy-btn:focus-visible {
-  opacity: 1;
+	opacity: 1;
 }
 
 /* Buttons at the end of a row */
 .row-buttons {
-  text-align: right;
-  white-space: nowrap;
+	text-align: right;
+	white-space: nowrap;
 }
 .row-buttons .log-btn {
-  margin-right: 0.25rem;
+	margin-right: 0.25rem;
 }
 /* Done / In UAT tickets rarely get more time: their Log button only shows when you point at the row */
 tr.locked .row-buttons .log-btn {
-  visibility: hidden;
+	visibility: hidden;
 }
 tr.locked:hover .row-buttons .log-btn,
 tr.locked .row-buttons .log-btn:focus-visible {
-  visibility: visible;
+	visibility: visible;
 }
 
 /* ---------- Drag and drop ---------- */
 .drag {
-  cursor: grab;
-  color: var(--bs-secondary-color);
-  text-align: center;
-  user-select: none;
-  opacity: 0.35;
+	cursor: grab;
+	color: var(--bs-secondary-color);
+	text-align: center;
+	user-select: none;
+	opacity: 0.35;
 }
 tr:hover .drag,
 .drag:focus-visible {
-  opacity: 1;
+	opacity: 1;
 }
 .drag:focus-visible {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: -2px;
+	outline: 2px solid var(--bs-primary);
+	outline-offset: -2px;
 }
 tr.dragging > td {
-  opacity: 0.4;
+	opacity: 0.4;
 }
 /* The blue line that shows where the ticket will land */
 tr.drop-before > td {
-  border-top: 2px solid var(--bs-primary);
+	border-top: 2px solid var(--bs-primary);
 }
 tr.drop-after > td {
-  border-bottom: 2px solid var(--bs-primary);
+	border-bottom: 2px solid var(--bs-primary);
 }
 
 /* On touch screens there is no "pointing", so always show these */
 @media (hover: none) {
-  .copy-btn,
-  .drag {
-    opacity: 1;
-  }
+	.copy-btn,
+	.drag {
+		opacity: 1;
+	}
 }
 
 /* ---------- Details row: notes and daily logs ---------- */
 tr.details {
-  --bs-table-bg-type: var(--bs-tertiary-bg);
+	--bs-table-bg-type: var(--bs-tertiary-bg);
 }
 .details-box {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 0.5rem 0 0.75rem;
-  font-size: 0.875rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	padding: 0.5rem 0 0.75rem;
+	font-size: 0.875rem;
 }
 .details-notes {
-  flex: 1 1 240px;
-  max-width: 420px;
+	flex: 1 1 240px;
+	max-width: 420px;
 }
 .details-logs {
-  flex: 2 1 420px;
+	flex: 2 1 420px;
 }
 .details-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  margin-bottom: 0.35rem;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: 600;
+	margin-bottom: 0.35rem;
 }
 .notes-text,
 .log-note {
-  white-space: pre-wrap; /* keep the line breaks of the notes */
-  word-break: break-word;
+	white-space: pre-wrap; /* keep the line breaks of the notes */
+	word-break: break-word;
 }
 .tickets .logs {
-  --bs-table-bg: transparent;
-  min-width: 0;
+	--bs-table-bg: transparent;
+	min-width: 0;
 }
 .tickets .logs thead th {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  color: var(--bs-secondary-color);
+	font-size: 0.68rem;
+	text-transform: uppercase;
+	color: var(--bs-secondary-color);
 }
 .tickets .logs td {
-  padding: 0.2rem 0.35rem;
+	padding: 0.2rem 0.35rem;
 }
 .tickets .logs .icon-btn {
-  width: 1.6rem;
-  height: 1.6rem;
+	width: 1.6rem;
+	height: 1.6rem;
 }
 .logs .date-col {
-  width: 150px;
+	width: 150px;
 }
 .logs .md-col {
-  width: 100px;
+	width: 100px;
 }
 .logs .log-buttons-col {
-  width: 70px;
+	width: 70px;
 }
 
 /* ---------- Tags in the table and the toolbar ---------- */
 .ticket-cell .tag-pills {
-  display: flex;
-  margin-top: 0.2rem;
+	display: flex;
+	margin-top: 0.2rem;
 }
 /* A thin line between the status chips and the tag chips */
 .chip-divider {
-  width: 1px;
-  align-self: stretch;
-  margin: 0.15rem 0.2rem;
-  background: var(--bs-border-color);
+	width: 1px;
+	align-self: stretch;
+	margin: 0.15rem 0.2rem;
+	background: var(--bs-border-color);
 }
 .tag-dot {
-  border-radius: 2px;
+	border-radius: 2px;
 }
 
 /* A ticket opened from "Search everything" flashes for a moment */
 @keyframes flash-row {
-  from {
-    --bs-table-bg-state: var(--bs-warning-bg-subtle);
-  }
-  to {
-    --bs-table-bg-state: transparent;
-  }
+	from {
+		--bs-table-bg-state: var(--bs-warning-bg-subtle);
+	}
+	to {
+		--bs-table-bg-state: transparent;
+	}
 }
 .tickets > tbody > tr.flash > td {
-  animation: flash-row 2s ease-out;
-  background-color: transparent;
+	animation: flash-row 2s ease-out;
+	background-color: transparent;
 }
 .tickets > tbody > tr.flash {
-  outline: 2px solid var(--bs-warning-border-subtle);
-  outline-offset: -2px;
+	outline: 2px solid var(--bs-warning-border-subtle);
+	outline-offset: -2px;
 }
 /* The dot of a tag chip uses the strong colour, so it shows in both themes */
 .tag-dot.tag-colour-0 {
-  background: var(--bs-primary);
+	background: var(--bs-primary);
 }
 .tag-dot.tag-colour-1 {
-  background: var(--bs-success);
+	background: var(--bs-success);
 }
 .tag-dot.tag-colour-2 {
-  background: var(--bs-warning);
+	background: var(--bs-warning);
 }
 .tag-dot.tag-colour-3 {
-  background: var(--bs-danger);
+	background: var(--bs-danger);
 }
 .tag-dot.tag-colour-4 {
-  background: var(--bs-info);
+	background: var(--bs-info);
 }
 .tag-dot.tag-colour-5 {
-  background: var(--bs-secondary);
+	background: var(--bs-secondary);
 }
