@@ -4,13 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ticket Tracker</title>
-    <script src="js/theme-init.js"></script>
+
+    <!-- Runs first, so the page never flashes in the wrong theme -->
+    <script src="js/setup/theme-before-paint.js"></script>
+
     <link rel="stylesheet" href="vendor/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/home-page.css" />
+    <link rel="stylesheet" href="css/topic-page.css" />
+    <link rel="stylesheet" href="css/dialogs.css" />
   </head>
+
   <body class="bg-body-tertiary">
+    <!-- Hidden file picker, used by both Import buttons -->
     <input type="file" id="importFile" accept=".json,application/json" hidden />
 
+    <!-- Red bar, shown only when the data can't be saved or read -->
     <div
       class="alert alert-danger sticky-top rounded-0 m-0 d-flex flex-wrap gap-2 align-items-center justify-content-center fw-semibold"
       id="saveError"
@@ -22,7 +31,9 @@
       </button>
     </div>
 
-    <!-- ================= HOME: list of topics ================= -->
+    <!-- =========================================================
+         HOME PAGE: all topics
+         ========================================================= -->
     <main class="container-xl py-4" id="homeView">
       <header class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 class="h4 mb-0 me-auto">Ticket Tracker</h1>
@@ -46,11 +57,16 @@
         ></button>
       </header>
 
+      <!-- Backup bar (filled by js/backup/backup-bar.js) -->
       <div
         class="alert py-2 px-3 small d-flex flex-wrap align-items-center gap-2 backup-bar"
       ></div>
+
+      <!-- Summary cards and topic cards (filled by js/home-page/home-page.js) -->
       <section class="stats mb-4" id="homeSummary"></section>
       <div class="topics" id="topics"></div>
+
+      <!-- Archived topics, folded away -->
       <details class="mt-4" id="archived" hidden>
         <summary class="text-body-secondary fw-semibold">
           Archived topics (<span id="archivedCount"></span>)
@@ -68,9 +84,12 @@
       </p>
     </main>
 
-    <!-- ================= TOPIC: tickets of one topic ================= -->
+    <!-- =========================================================
+         TOPIC PAGE: the tickets of one topic
+         ========================================================= -->
     <main class="container-xl py-4" id="topicView" hidden>
       <a class="small text-decoration-none" href="#">← All topics</a>
+
       <header class="d-flex flex-wrap align-items-center gap-2 my-2">
         <h1 class="h4 mb-0 me-auto d-flex align-items-center gap-1">
           <span id="title" class="px-1 rounded"></span>
@@ -86,11 +105,13 @@
         ></button>
       </header>
 
+      <!-- Backup bar, only shown here when something needs attention -->
       <div
         class="alert py-2 px-3 small d-flex flex-wrap align-items-center gap-2 backup-bar topic-bar"
         hidden
       ></div>
 
+      <!-- Topic settings (js/topic-page/topic-settings.js) -->
       <div
         class="d-flex flex-wrap align-items-center gap-3 small text-body-secondary mb-3"
       >
@@ -110,21 +131,21 @@
           <input
             type="text"
             id="base"
-            class="form-control form-control-sm"
-            style="width: 380px; max-width: 70vw"
+            class="form-control form-control-sm mantis-prefix-input"
             placeholder="https://…/view.php?id="
           />
         </label>
       </div>
 
+      <!-- Summary cards (js/topic-page/topic-page.js) -->
       <section class="stats mb-4" id="summary"></section>
 
+      <!-- Search, filter and reports -->
       <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <input
           type="search"
           id="search"
-          class="form-control form-control-sm"
-          style="width: 280px"
+          class="form-control form-control-sm search-input"
           placeholder="Search ticket, Mantis #, notes…"
         />
         <select
@@ -150,12 +171,13 @@
         </button>
       </div>
 
+      <!-- The tickets table (rows: js/topic-page/table-rows.js) -->
       <div class="card">
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0 tickets">
             <thead>
               <tr>
-                <th style="width: 28px"></th>
+                <th class="drag-col"></th>
                 <th data-sort="status">Status</th>
                 <th data-sort="ticket">Ticket</th>
                 <th data-sort="mantis">Mantis</th>
@@ -169,7 +191,7 @@
                   Start
                 </th>
                 <th data-sort="end" title="Date of the last daily log">End</th>
-                <th style="width: 100px"></th>
+                <th class="actions-col"></th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
@@ -199,6 +221,9 @@
       </p>
     </main>
 
+    <!-- =========================================================
+         MESSAGE AT THE BOTTOM ("toast"), with an Undo button
+         ========================================================= -->
     <div
       class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3"
     >
@@ -217,6 +242,11 @@
       </div>
     </div>
 
+    <!-- =========================================================
+         DIALOGS (pop-up windows)
+         ========================================================= -->
+
+    <!-- Question with buttons (js/shared-ui/dialogs.js) -->
     <dialog id="dlg" class="border rounded-3 shadow p-4 bg-body text-body">
       <form method="dialog">
         <p id="dlgMsg" class="mb-3"></p>
@@ -224,7 +254,8 @@
       </form>
     </dialog>
 
-    <!-- Create / edit a ticket. Save (the first button) is also what Enter triggers. -->
+    <!-- Add / edit a ticket (js/topic-page/ticket-dialog.js).
+         Save is the first button, so pressing Enter saves. -->
     <dialog
       id="ticketDlg"
       class="border rounded-3 shadow p-4 bg-body text-body form-dlg"
@@ -285,7 +316,7 @@
       </form>
     </dialog>
 
-    <!-- Add / edit one daily log -->
+    <!-- Log time / edit one daily log (js/topic-page/log-dialog.js) -->
     <dialog
       id="logDlg"
       class="border rounded-3 shadow p-4 bg-body text-body form-dlg"
@@ -331,18 +362,61 @@
       </form>
     </dialog>
 
-    <!-- Plain scripts (not ES modules) so the page also works when opened as a local file.
-         Order matters: each file only uses what the files above it define. -->
-    <script src="js/util.js"></script>
-    <script src="js/calc.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/backup.js"></script>
-    <script src="js/home.js"></script>
-    <script src="js/import.js"></script>
-    <script src="js/topic.js"></script>
-    <script src="js/topic-events.js"></script>
-    <script src="js/report.js"></script>
-    <script src="js/app.js"></script>
+    <!-- =========================================================
+         SCRIPTS
+         Plain scripts (not modules), so the page also works when you
+         open the file directly from your disk.
+         The ORDER MATTERS: each file only uses things from files above it.
+         See README.md for what each folder does.
+         ========================================================= -->
+
+    <!-- 1. Fixed settings and small helpers -->
+    <script src="js/setup/settings.js"></script>
+    <script src="js/helpers/page.js"></script>
+    <script src="js/helpers/numbers.js"></script>
+    <script src="js/helpers/text.js"></script>
+    <script src="js/helpers/dates.js"></script>
+    <script src="js/helpers/mantis.js"></script>
+    <script src="js/helpers/files-and-clipboard.js"></script>
+
+    <!-- 2. Data: ticket maths, cleaning, saving, and the app's memory
+            (app-state.js reads the saved data right away, so it comes last) -->
+    <script src="js/data/ticket-math.js"></script>
+    <script src="js/data/clean-data.js"></script>
+    <script src="js/data/storage.js"></script>
+    <script src="js/data/app-state.js"></script>
+
+    <!-- 3. Pieces used on both pages -->
+    <script src="js/shared-ui/theme-button.js"></script>
+    <script src="js/shared-ui/summary-card.js"></script>
+    <script src="js/shared-ui/toast-and-undo.js"></script>
+    <script src="js/shared-ui/dialogs.js"></script>
+
+    <!-- 4. Backups -->
+    <script src="js/backup/file-memory.js"></script>
+    <script src="js/backup/auto-save-file.js"></script>
+    <script src="js/backup/backup-bar.js"></script>
+
+    <!-- 5. Home page -->
+    <script src="js/home-page/topic-card.js"></script>
+    <script src="js/home-page/home-page.js"></script>
+    <script src="js/home-page/home-page-buttons.js"></script>
+
+    <!-- 6. Topic page -->
+    <script src="js/topic-page/search-filter-sort.js"></script>
+    <script src="js/topic-page/table-rows.js"></script>
+    <script src="js/topic-page/topic-page.js"></script>
+    <script src="js/topic-page/ticket-dialog.js"></script>
+    <script src="js/topic-page/log-dialog.js"></script>
+    <script src="js/topic-page/ticket-buttons.js"></script>
+    <script src="js/topic-page/reorder-tickets.js"></script>
+    <script src="js/topic-page/topic-settings.js"></script>
+
+    <!-- 7. Import and export -->
+    <script src="js/import-export/import-file.js"></script>
+    <script src="js/import-export/reports.js"></script>
+
+    <!-- 8. Start! (always last) -->
+    <script src="js/start-app.js"></script>
   </body>
 </html>

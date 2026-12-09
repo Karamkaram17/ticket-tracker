@@ -1,0 +1,50 @@
+/* ============================================================
+   HOME PAGE
+   The topic cards.
+   ============================================================ */
+
+.topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+/* One card */
+.topic {
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.topic:hover,
+.topic:focus-visible {
+  border-color: var(--bs-primary);
+  outline: none;
+}
+
+/* The 3 small numbers on a card */
+.topic-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.topic-stats .stat-value {
+  font-size: 1.15rem;
+}
+
+/* The green progress bar on a card */
+.topic-progress {
+  height: 6px;
+}
+
+/* "No topics yet" message: as wide as all the cards, with a dashed border */
+.empty-topics {
+  grid-column: 1 / -1;
+  border-style: dashed;
+}
+
+/* Archived topics look faded */
+.archived .topic {
+  opacity: 0.7;
+}
+#archived > summary {
+  cursor: pointer;
+}

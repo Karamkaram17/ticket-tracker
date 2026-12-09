@@ -1,0 +1,21 @@
+/* ============================================================
+   DIALOGS
+   The pop-up windows (questions, ticket form, log form).
+   ============================================================ */
+
+dialog {
+  max-width: 480px;
+  width: calc(100% - 2rem);
+}
+/* The dark see-through layer behind a dialog */
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+/* Keep the line breaks of the question */
+#dlgMsg {
+  white-space: pre-line;
+}
+/* The ticket and log forms are a bit wider */
+dialog.form-dlg {
+  max-width: 560px;
+}

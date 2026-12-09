@@ -1,0 +1,145 @@
+// ============================================================
+// REPORTS
+//   - Home page "Copy summary": a short status of every topic
+//   - Topic page "Copy summary": a Markdown table (for mails / Teams)
+//   - Topic page "CSV": a file for Excel
+// The topic reports use the tickets shown (search / filter / sort applied).
+// ============================================================
+
+// ---------- Home page: "Copy summary" ----------
+async function copyAllTopicsSummary() {
+  const activeTopics = appData.topics.filter((topic) => !topic.archived);
+  if (!activeTopics.length) return showToast("Nothing to copy");
+
+  const lines = [`Status on ${today()}`, ""];
+  for (const topic of activeTopics) {
+    const totals = topicTotals(topic);
+    let line = `- **${topic.title}**: ${totals.done}/${totals.count} done`;
+    if (totals.blocked) line += `, ${totals.blocked} blocked`;
+    line += ` · ${formatNumber(totals.daysRemaining)} days remaining (${formatNumber(totals.rest)} MD)`;
+    line += ` · saved ${formatSigned(totals.saved)} MD (${formatSigned(totals.savedDays)} days)`;
+    lines.push(line);
+  }
+
+  const worked = await copyText(lines.join("\n"));
+  showToast(worked ? "Summary copied" : "Could not copy");
+}
+
+// ---------- Topic page: "Copy summary" (Markdown table) ----------
+async function copyTopicSummary() {
+  const tickets = visibleTickets();
+  const totals = topicTotals();
+
+  let headline = `**${totals.done}/${totals.count} done**`;
+  if (totals.blocked) headline += ` · ${totals.blocked} blocked`;
+  headline += ` · Days remaining: ${formatNumber(totals.daysRemaining)} of ${formatNumber(totals.days)}`;
+  headline += ` · Mantis Days remaining: ${formatNumber(totals.rest)}`;
+  headline += ` · Logged: ${formatNumber(totals.logged)} MD · Saved: ${formatSigned(totals.saved)} MD`;
+
+  const lines = [
+    `## ${openTopic.title}`,
+    "",
+    headline,
+    "",
+    "| Status | Ticket | Mantis | Days | Logged MD | Rest MD | Saved MD | Start | End | Notes |",
+    "|---|---|---|--:|--:|--:|--:|---|---|---|",
+    ...tickets.map(markdownRow),
+  ];
+
+  const worked = await copyText(lines.join("\n"));
+  showToast(worked ? `Summary copied (${tickets.length} tickets)` : "Could not copy");
+}
+
+function markdownRow(ticket) {
+  const cells = [
+    statusLabel(ticket.status),
+    markdownCell(ticket.ticket),
+    markdownMantisLink(ticket),
+    formatNumber(ticket.dev),
+    formatNumber(loggedOf(ticket)),
+    formatNumber(restOf(ticket)),
+    formatSigned(savedOf(ticket)),
+    startDateOf(ticket),
+    endDateOf(ticket),
+    markdownCell(ticket.notes),
+  ];
+  return `| ${cells.join(" | ")} |`;
+}
+
+// "|" would break the table, and a new line would end the row
+function markdownCell(text) {
+  return String(text).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
+// "[#5689](https://…)" when there is a link, "#5689" without, "" without a number
+function markdownMantisLink(ticket) {
+  if (!ticket.mantis) return "";
+  const link = mantisLink(ticket.mantis);
+  return link ? `[#${ticket.mantis}](${link})` : `#${ticket.mantis}`;
+}
+
+// ---------- Topic page: "CSV" (for Excel) ----------
+// Excel expects "1,5" and ";" in some countries (e.g. France), "1.5" and "," in others.
+// We ask the browser which style this computer uses.
+const usesDecimalComma = (1.5).toLocaleString().includes(",");
+const CSV_DECIMAL = usesDecimalComma ? "," : ".";
+const CSV_SEPARATOR = usesDecimalComma ? ";" : ",";
+
+function downloadTopicCsv() {
+  const header = [
+    "Status",
+    "Ticket",
+    "Mantis",
+    "Mantis URL",
+    "Days",
+    "Mantis Days",
+    "Logged",
+    "Rest",
+    "Saved",
+    "Saved Days",
+    "Logs",
+    "Created",
+    "Start",
+    "End",
+    "Notes",
+  ];
+  const rows = visibleTickets().map((ticket) => [
+    csvText(statusLabel(ticket.status)),
+    csvText(ticket.ticket),
+    csvText(ticket.mantis),
+    csvText(mantisLink(ticket.mantis)),
+    csvNumber(ticket.dev),
+    csvNumber(mantisDaysOf(ticket)),
+    csvNumber(loggedOf(ticket)),
+    csvNumber(restOf(ticket)),
+    csvNumber(savedOf(ticket)),
+    csvNumber(savedDaysOf(ticket)),
+    ticket.logs.length,
+    ticket.created,
+    startDateOf(ticket),
+    endDateOf(ticket),
+    csvText(ticket.notes),
+  ]);
+
+  const lines = [header, ...rows].map((cells) => cells.join(CSV_SEPARATOR));
+  // "﻿" at the start tells Excel the file is UTF-8 (so accents show correctly)
+  downloadFile("﻿" + lines.join("\r\n"), fileNameFrom(openTopic.title) + ".csv", "text/csv;charset=utf-8");
+}
+
+function csvNumber(number) {
+  return String(round2(number)).replace(".", CSV_DECIMAL);
+}
+
+function csvText(value) {
+  let text = String(value ?? "");
+  // Text starting with = + or @ would be run by Excel as a formula: add a ' in front
+  if (/^[=+@]/.test(text)) text = "'" + text;
+  // Text with quotes, separators or new lines goes between quotes
+  if (/[";,\r\n]/.test(text)) text = `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
+// ---------- Connect the buttons ----------
+byId("copyAllBtn").onclick = copyAllTopicsSummary;
+byId("copySummaryBtn").onclick = copyTopicSummary;
+byId("csvBtn").onclick = downloadTopicCsv;

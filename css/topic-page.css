@@ -1,0 +1,166 @@
+/* ============================================================
+   TOPIC PAGE
+   Settings, search box and the tickets table.
+   ============================================================ */
+
+/* ---------- Settings and search ---------- */
+.num-in {
+  width: 4.5rem;
+  text-align: right;
+}
+.mantis-prefix-input {
+  width: 380px;
+  max-width: 70vw;
+}
+.search-input {
+  width: 280px;
+}
+
+/* ---------- The tickets table ---------- */
+.tickets {
+  min-width: 1100px;
+  /* Bootstrap's default row border is too faint in light mode */
+  --bs-table-border-color: var(--bs-secondary-border-subtle);
+}
+.tickets thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+.tickets .drag-col {
+  width: 28px;
+}
+.tickets .actions-col {
+  width: 100px;
+}
+.tickets td {
+  font-variant-numeric: tabular-nums;
+}
+.tickets tfoot td {
+  font-weight: 600;
+  border-top: 2px solid var(--bs-border-color);
+}
+
+/* Column titles you can click to sort, with ▲ / ▼ */
+.tickets th[data-sort] {
+  cursor: pointer;
+  user-select: none;
+}
+.tickets th[data-sort]:hover {
+  color: var(--bs-primary);
+}
+.tickets th.asc::after {
+  content: " ▲";
+}
+.tickets th.desc::after {
+  content: " ▼";
+}
+
+/* ---------- Row colour follows the status (these colours also work in dark mode) ---------- */
+tr.st-progress {
+  --bs-table-bg-type: var(--bs-primary-bg-subtle);
+}
+tr.st-blocked {
+  --bs-table-bg-type: var(--bs-danger-bg-subtle);
+}
+tr.st-waiting {
+  --bs-table-bg-type: var(--bs-warning-bg-subtle);
+}
+tr.st-uat {
+  --bs-table-bg-type: var(--bs-info-bg-subtle);
+}
+tr.done {
+  --bs-table-bg-type: var(--bs-success-bg-subtle);
+}
+tr.details {
+  --bs-table-bg-type: var(--bs-tertiary-bg);
+}
+
+/* Done tickets look finished: green, with a line through the title */
+tr.done .ticket-cell {
+  text-decoration: line-through;
+  color: var(--bs-success-text-emphasis);
+}
+tr.locked td.rest {
+  color: var(--bs-success-text-emphasis);
+}
+.ticket-cell {
+  min-width: 220px;
+  cursor: default;
+}
+
+/* ---------- Buttons in the rows ---------- */
+.log-btn {
+  color: var(--bs-primary);
+  font-weight: 700;
+}
+.log-count {
+  font-size: 0.68rem;
+  line-height: 1;
+}
+/* ≡ is blue and bold when the ticket has notes or its details are open */
+.notes-btn.has-notes,
+.notes-btn[aria-expanded="true"] {
+  color: var(--bs-primary);
+  font-weight: 700;
+}
+
+/* ---------- Drag and drop ---------- */
+.drag {
+  cursor: grab;
+  color: var(--bs-secondary-color);
+  text-align: center;
+  user-select: none;
+  font-size: 1rem;
+}
+.drag:hover {
+  color: var(--bs-primary);
+}
+.drag:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+tr.dragging > td {
+  opacity: 0.4;
+}
+/* The blue line that shows where the ticket will land */
+tr.drop-before > td {
+  border-top: 2px solid var(--bs-primary);
+}
+tr.drop-after > td {
+  border-bottom: 2px solid var(--bs-primary);
+}
+
+/* ---------- Details row: notes and daily logs ---------- */
+.details-notes {
+  min-width: 240px;
+  max-width: 420px;
+}
+.details-logs {
+  min-width: 420px;
+}
+.notes-text,
+.log-note {
+  white-space: pre-wrap; /* keep the line breaks of the notes */
+  word-break: break-word;
+}
+.tickets .logs {
+  --bs-table-bg: transparent;
+  min-width: 0;
+}
+.tickets .logs thead th {
+  font-size: 0.68rem;
+}
+.tickets .logs td {
+  padding: 0.15rem 0.35rem;
+}
+.logs .date-col {
+  width: 110px;
+}
+.logs .md-col {
+  width: 100px;
+}
+.logs .log-buttons-col {
+  width: 70px;
+}
