@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ticket Tracker</title>
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body class="bg-body-tertiary">
+    <input type="file" id="importFile" accept=".json,application/json" hidden />
+
+    <div
+      class="alert alert-danger sticky-top rounded-0 m-0 d-flex flex-wrap gap-2 align-items-center justify-content-center fw-semibold"
+      id="saveError"
+      hidden
+    >
+      <span id="saveErrorMsg"></span>
+      <button class="btn btn-sm btn-light" data-bk="export">
+        Export all now
+      </button>
+    </div>
+
+    <!-- ================= HOME: list of topics ================= -->
+    <main class="container-xl py-4" id="homeView">
+      <header class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0 me-auto">Ticket Tracker</h1>
+        <button class="btn btn-primary" id="newTopicBtn">+ New topic</button>
+        <button
+          class="btn btn-outline-secondary"
+          id="copyAllBtn"
+          title="Copy a short status of every topic"
+        >
+          Copy summary
+        </button>
+        <button class="btn btn-outline-secondary" id="exportAllBtn">
+          Export all
+        </button>
+        <button class="btn btn-outline-secondary" id="importAllBtn">
+          Import
+        </button>
+        <button
+          class="btn btn-outline-secondary theme-toggle"
+          title="Switch light / dark theme"
+        ></button>
+      </header>
+
+      <div
+        class="alert py-2 px-3 small d-flex flex-wrap align-items-center gap-2 backup-bar"
+      ></div>
+      <section class="stats mb-4" id="homeSummary"></section>
+      <div class="topics" id="topics"></div>
+      <details class="mt-4" id="archived" hidden>
+        <summary class="text-body-secondary fw-semibold">
+          Archived topics (<span id="archivedCount"></span>)
+        </summary>
+        <div class="topics archived mt-2" id="archivedTopics"></div>
+      </details>
+
+      <p class="form-text mt-4">
+        Click a topic to open its tickets. ‹ › reorder topics; ⊟ archive hides a
+        finished topic from the totals. Export all saves every topic in one
+        file; Import adds topics from a file (a full export, an auto-save file
+        or a single topic export) and asks what to do with topics that already
+        exist. Data is saved in this browser automatically; link an auto-save
+        file to also keep a copy on disk.
+      </p>
+    </main>
+
+    <!-- ================= TOPIC: tickets of one topic ================= -->
+    <main class="container-xl py-4" id="topicView" hidden>
+      <a class="small text-decoration-none" href="#">← All topics</a>
+      <header class="d-flex flex-wrap align-items-center gap-2 my-2">
+        <h1 class="h4 mb-0 me-auto d-flex align-items-center gap-1">
+          <span id="title" class="px-1 rounded"></span>
+          <button class="icon-btn" id="editTitle" title="Rename">✎</button>
+        </h1>
+        <button class="btn btn-primary" id="addBtn">+ Add ticket</button>
+        <button class="btn btn-outline-secondary" id="exportBtn">Export</button>
+        <button class="btn btn-outline-secondary" id="importBtn">Import</button>
+        <button class="btn btn-outline-danger" id="clearBtn">Clear all</button>
+        <button
+          class="btn btn-outline-secondary theme-toggle"
+          title="Switch light / dark theme"
+        ></button>
+      </header>
+
+      <div
+        class="alert py-2 px-3 small d-flex flex-wrap align-items-center gap-2 backup-bar topic-bar"
+        hidden
+      ></div>
+
+      <div
+        class="d-flex flex-wrap align-items-center gap-3 small text-body-secondary mb-3"
+      >
+        <label class="d-flex align-items-center gap-2">
+          1 Day =
+          <input
+            type="number"
+            id="rate"
+            class="form-control form-control-sm num-in"
+            step="0.05"
+            min="0.05"
+          />
+          Mantis days
+        </label>
+        <label class="d-flex align-items-center gap-2">
+          Mantis URL prefix
+          <input
+            type="text"
+            id="base"
+            class="form-control form-control-sm"
+            style="width: 380px; max-width: 70vw"
+            placeholder="https://…/view.php?id="
+          />
+        </label>
+      </div>
+
+      <section class="stats mb-4" id="summary"></section>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <input
+          type="search"
+          id="search"
+          class="form-control form-control-sm"
+          style="width: 280px"
+          placeholder="Search ticket, Mantis #, notes…"
+        />
+        <select
+          id="statusFilter"
+          class="form-select form-select-sm w-auto"
+          title="Filter by status"
+        ></select>
+        <span id="viewInfo" class="small text-body-secondary"></span>
+        <span class="ms-auto"></span>
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          id="copySummaryBtn"
+          title="Copy the tickets shown as a Markdown table (for mails / Teams)"
+        >
+          Copy summary
+        </button>
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          id="csvBtn"
+          title="Download the tickets shown as CSV (Excel)"
+        >
+          CSV
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0 tickets">
+            <thead>
+              <tr>
+                <th style="width: 28px"></th>
+                <th data-sort="status">Status</th>
+                <th data-sort="ticket">Ticket</th>
+                <th data-sort="mantis">Mantis</th>
+                <th class="text-end" data-sort="dev">Days</th>
+                <th class="text-end" data-sort="md">Mantis Days</th>
+                <th class="text-end" data-sort="logged">Logged</th>
+                <th class="text-end" data-sort="rest">Rest</th>
+                <th class="text-end" data-sort="saved">Saved</th>
+                <th class="text-end" data-sort="savedDays">Saved Days</th>
+                <th data-sort="start" title="Date of the first daily log">
+                  Start
+                </th>
+                <th data-sort="end" title="Date of the last daily log">End</th>
+                <th style="width: 100px"></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+            <tfoot id="foot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <p class="form-text mt-3">
+        Days are your estimate. Mantis Days = Days × rate. Logged, Rest and
+        Saved are in Mantis Days. Tickets and logs are only changed in dialogs:
+        + Add ticket or ✎ (or double-click a ticket) creates / edits a ticket, +
+        logs time. ≡ shows the ticket's notes and daily logs, where each log can
+        be edited (✎) or deleted (✕, after confirming). Logged is the sum of the
+        logs, Start is the date of the first log and End the date of the last
+        one (no dates to fill in by hand). Saved = Mantis Days − Logged − Rest
+        (green = under estimate, red = over). Rest is always calculated as
+        Mantis Days − Logged (never below 0), and is 0 once a ticket is Done or
+        In UAT. Done and In UAT tickets can't be deleted; deleting another
+        ticket asks for confirmation. Logging time on a "To do" ticket moves it
+        to "In progress". A ticket number at the start of the Ticket text fills
+        in the Mantis #. Reorder by dragging ⠿, or with Alt+↑/↓ (or ↑/↓ on a
+        focused ⠿) — not while searching, filtering or sorting. ⇄ moves a ticket
+        to another topic (its Days stay the same, Mantis Days follow that
+        topic's rate). Moves, deletes and imports can be undone (Undo button or
+        Ctrl+Z). Data is saved in this browser automatically.
+      </p>
+    </main>
+
+    <div
+      class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3"
+    >
+      <div
+        class="toast show text-bg-dark border-0"
+        id="toast"
+        role="status"
+        hidden
+      >
+        <div class="d-flex align-items-center gap-3 px-3 py-2">
+          <span id="toastMsg"></span>
+          <button class="btn btn-sm btn-outline-light ms-auto" id="toastUndo">
+            Undo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="dlg" class="border rounded-3 shadow p-4 bg-body text-body">
+      <form method="dialog">
+        <p id="dlgMsg" class="mb-3"></p>
+        <div class="d-grid gap-2" id="dlgBtns"></div>
+      </form>
+    </dialog>
+
+    <!-- Create / edit a ticket. Save (the first button) is also what Enter triggers. -->
+    <dialog
+      id="ticketDlg"
+      class="border rounded-3 shadow p-4 bg-body text-body form-dlg"
+    >
+      <form method="dialog">
+        <h2 class="h5 mb-3" id="ticketDlgTitle"></h2>
+        <div class="mb-3">
+          <label class="form-label small" for="tfTicket">Ticket</label>
+          <input
+            id="tfTicket"
+            class="form-control"
+            required
+            autocomplete="off"
+            placeholder="5689 - title"
+          />
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-4">
+            <label class="form-label small" for="tfMantis">Mantis #</label>
+            <input
+              id="tfMantis"
+              class="form-control"
+              autocomplete="off"
+              placeholder="number or link"
+            />
+          </div>
+          <div class="col-4">
+            <label class="form-label small" for="tfDev">Days (estimate)</label>
+            <input
+              id="tfDev"
+              type="number"
+              class="form-control"
+              step="any"
+              min="0"
+              required
+            />
+          </div>
+          <div class="col-4">
+            <label class="form-label small" for="tfStatus">Status</label>
+            <select id="tfStatus" class="form-select"></select>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small" for="tfNotes">Notes</label>
+          <textarea
+            id="tfNotes"
+            class="form-control"
+            rows="3"
+            placeholder="e.g. waiting for DBA, deployed in UAT on 12/11…"
+          ></textarea>
+        </div>
+        <div class="d-flex flex-row-reverse gap-2">
+          <button value="save" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-outline-secondary" data-close>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Add / edit one daily log -->
+    <dialog
+      id="logDlg"
+      class="border rounded-3 shadow p-4 bg-body text-body form-dlg"
+    >
+      <form method="dialog">
+        <h2 class="h5 mb-1" id="logDlgTitle"></h2>
+        <p
+          class="small text-body-secondary mb-3 text-break"
+          id="logDlgTicket"
+        ></p>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label small" for="lfDate">Date</label>
+            <input id="lfDate" type="date" class="form-control" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label small" for="lfMd">Mantis Days</label>
+            <input
+              id="lfMd"
+              type="number"
+              class="form-control"
+              step="any"
+              min="0.01"
+              required
+            />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small" for="lfNote">Note</label>
+          <input
+            id="lfNote"
+            class="form-control"
+            autocomplete="off"
+            placeholder="What was done (optional)"
+          />
+        </div>
+        <div class="d-flex flex-row-reverse gap-2">
+          <button value="save" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-outline-secondary" data-close>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Plain scripts (not ES modules) so the page also works when opened as a local file.
+         Order matters: each file only uses what the files above it define. -->
+    <script src="js/util.js"></script>
+    <script src="js/calc.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/home.js"></script>
+    <script src="js/import.js"></script>
+    <script src="js/topic.js"></script>
+    <script src="js/topic-events.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
