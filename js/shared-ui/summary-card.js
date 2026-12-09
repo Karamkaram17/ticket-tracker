@@ -1,22 +1,30 @@
 // ============================================================
 // SUMMARY CARDS
-// The small boxes with one big number, at the top of both pages.
+// The boxes with one big number, at the top of both pages.
 // ============================================================
 
-//   label    = small title on top            value = the big number
-//   subtitle = small text under the number
-//   highlight: true  → blue box (for the most important numbers)
-//   valueClass       → extra class for the number, e.g. "text-success" for green
-function summaryCardHtml(label, value, subtitle, { highlight = false, valueClass = "" } = {}) {
-  const boxClass = highlight ? "border-primary bg-primary-subtle" : "";
+//   label      = small title on top
+//   value      = the big number (may end with unitHtml("days"))
+//   subtitle   = small grey text under the number
+//   extra      = more HTML at the bottom (for example a progress bar)
+//   highlight  = true for a blue box (the most important number)
+//   valueClass = extra class for the number, e.g. "text-success" for green
+function summaryCardHtml({ label, value, subtitle = "", extra = "", highlight = false, valueClass = "" }) {
+  const boxClass = highlight ? "stat-highlight" : "";
   return `
     <div class="card stat ${boxClass}">
       <div class="card-body">
         <div class="stat-label">${label}</div>
         <div class="stat-value ${valueClass}">${value}</div>
         <div class="stat-sub">${subtitle}</div>
+        ${extra}
       </div>
     </div>`;
+}
+
+// A small unit after a big number: 3.5 days
+function unitHtml(unit) {
+  return ` <small class="stat-unit">${unit}</small>`;
 }
 
 // The small text under "Tickets": "3 done · 1 in UAT · 4 open · 1 blocked"
@@ -30,4 +38,13 @@ function ticketCountsText(totals, blockedInRed = false) {
     text += blockedInRed ? ` · <span class="text-danger">${blocked}</span>` : ` · ${blocked}`;
   }
   return text;
+}
+
+// A thin green bar: how many tickets are closed (Done or In UAT)
+function progressBarHtml(totals) {
+  const percent = totals.count ? Math.round((totals.closed / totals.count) * 100) : 0;
+  return `
+    <div class="progress thin-progress" role="progressbar" aria-label="Closed tickets" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar bg-success" style="width: ${percent}%"></div>
+    </div>`;
 }

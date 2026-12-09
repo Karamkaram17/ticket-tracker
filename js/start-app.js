@@ -11,6 +11,7 @@ const topicView = byId("topicView");
 //   ticket-tracker.html#topic=abc123  → the page of topic abc123
 //   anything else                     → the home page
 function showCurrentPage(scrollToTop = true) {
+  closeMenu(false);
   const found = location.hash.match(/^#topic=(.+)$/);
   const topic = found ? appData.topics.find((t) => t.id === found[1]) || null : null;
 
@@ -20,17 +21,28 @@ function showCurrentPage(scrollToTop = true) {
 
   homeView.hidden = !!openTopic;
   topicView.hidden = !openTopic;
+  byId("crumb").hidden = !openTopic;
   if (openTopic) {
     drawTopicPage();
   } else {
     document.title = "Ticket Tracker";
     drawHomePage();
   }
-  drawBackupBar();
+  drawBackupStatus();
   if (scrollToTop) window.scrollTo(0, 0);
 }
 
-// The address changed (a topic was opened, or "← All topics" was clicked)
+// Draws the page you are on again, after a change (keeps the scroll position)
+function redrawPage() {
+  showCurrentPage(false);
+}
+
+// Opens a topic's page (the address changes, and "hashchange" below shows it)
+function openTopicPage(topicId) {
+  location.hash = "topic=" + topicId;
+}
+
+// The address changed (a topic was opened, or "Ticket Tracker" was clicked)
 window.addEventListener("hashchange", () => showCurrentPage());
 
 // Another tab saved: reload the data, so neither tab overwrites the other
@@ -38,7 +50,7 @@ window.addEventListener("storage", (event) => {
   if (event.key !== STORAGE_KEY) return;
   appData = loadData();
   undoAction = null; // the old undo would bring back outdated data
-  showCurrentPage(false);
+  redrawPage();
   showToast("Updated from another tab");
 });
 

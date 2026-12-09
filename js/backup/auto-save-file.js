@@ -44,7 +44,7 @@ async function startAutoSave() {
       console.warn("Could not restore the auto-save file", error);
     }
   }
-  drawBackupBar();
+  drawBackupStatus();
 }
 
 // "Auto-save to a file…": you pick a file, and we write to it from now on
@@ -59,7 +59,7 @@ async function linkAutoSaveFile() {
     // AbortError = you closed the file picker: nothing to report
     if (error.name !== "AbortError") {
       autoSave.error = error.message;
-      drawBackupBar();
+      drawBackupStatus();
     }
     return;
   }
@@ -85,7 +85,7 @@ async function resumeAutoSave() {
     autoSave.error = error.message;
   }
   if (autoSave.canWrite) await writeAutoSaveFile();
-  else drawBackupBar();
+  else drawBackupStatus();
 }
 
 // "Stop": forget the file
@@ -96,7 +96,7 @@ async function stopAutoSave() {
   try {
     await forgetFile();
   } catch (ignored) {}
-  drawBackupBar();
+  drawBackupStatus();
 }
 
 // ---------- Writing the file ----------
@@ -120,5 +120,5 @@ async function writeAutoSaveFile() {
     autoSave.error = error.message;
     if (error.name === "NotAllowedError") autoSave.canWrite = false;
   }
-  drawBackupBar();
+  drawBackupStatus();
 }

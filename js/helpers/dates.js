@@ -34,6 +34,32 @@ function cleanDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
 }
 
+// ---------- Dates for people to read ----------
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// "2026-12-09" → a JavaScript date
+function textToDate(text) {
+  const [year, month, day] = text.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+// "2026-12-09" → "09 Dec". The year is added when it is not this year: "09 Dec 25"
+function formatShortDate(text) {
+  if (!text) return "";
+  const date = textToDate(text);
+  let result = `${twoDigits(date.getDate())} ${MONTH_NAMES[date.getMonth()]}`;
+  if (date.getFullYear() !== new Date().getFullYear()) result += ` ${String(date.getFullYear()).slice(2)}`;
+  return result;
+}
+
+// "2026-12-09" → "Wed 09 Dec 2026"
+function formatLongDate(text) {
+  if (!text) return "";
+  const date = textToDate(text);
+  return `${DAY_NAMES[date.getDay()]} ${twoDigits(date.getDate())} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 // How long ago a moment was: "just now", "5 min ago", "3 h ago", "2 days ago"
 function timeAgo(timestamp) {
   const seconds = (Date.now() - timestamp) / 1000;

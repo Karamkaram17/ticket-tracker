@@ -1,23 +1,84 @@
 /* ============================================================
    HOME PAGE
-   The topic cards.
+   "Working on" and the topic cards.
    ============================================================ */
 
+/* ---------- Working on ---------- */
+.working-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+.working-row:first-child {
+  border-top: 0;
+}
+.working-row:hover {
+  background: var(--bs-tertiary-bg);
+}
+.working-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bs-emphasis-color);
+  font-weight: 500;
+  text-decoration: none;
+}
+.working-title:hover {
+  text-decoration: underline;
+}
+.working-logged {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* On small screens: status and Log button on one line, title under it */
+@media (max-width: 575.98px) {
+  .working-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .working-logged {
+    display: none;
+  }
+}
+
+/* ---------- Topic cards ---------- */
 .topics {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1rem;
 }
 
-/* One card */
-.topic {
-  cursor: pointer;
-  transition: border-color 0.15s;
+.topic-card {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
-.topic:hover,
-.topic:focus-visible {
-  border-color: var(--bs-primary);
+.topic-card:hover,
+.topic-card:focus-within {
+  border-color: var(--bs-primary-border-subtle);
+  box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.07);
+}
+
+/* The title is a link that covers the whole card ("stretched-link") */
+.topic-link {
+  color: var(--bs-emphasis-color);
+  text-decoration: none;
+}
+.topic-link:focus-visible {
   outline: none;
+}
+.topic-card:has(.topic-link:focus-visible) {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+/* The ⋯ button stays clickable above the link */
+.above-link {
+  position: relative;
+  z-index: 2;
 }
 
 /* The 3 small numbers on a card */
@@ -30,11 +91,6 @@
   font-size: 1.15rem;
 }
 
-/* The green progress bar on a card */
-.topic-progress {
-  height: 6px;
-}
-
 /* "No topics yet" message: as wide as all the cards, with a dashed border */
 .empty-topics {
   grid-column: 1 / -1;
@@ -42,9 +98,6 @@
 }
 
 /* Archived topics look faded */
-.archived .topic {
+.archived .topic-card {
   opacity: 0.7;
-}
-#archived > summary {
-  cursor: pointer;
 }

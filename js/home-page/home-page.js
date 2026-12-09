@@ -1,12 +1,17 @@
 // ============================================================
 // HOME PAGE
-// Draws the home page: the totals of all topics, and one card per topic.
+// Draws the home page: today's date, the totals of all topics,
+// "Working on", and one card per topic.
 // ============================================================
 
 function drawHomePage() {
   const activeTopics = appData.topics.filter((topic) => !topic.archived);
   const archivedTopics = appData.topics.filter((topic) => topic.archived);
+
+  byId("homeDate").textContent = formatLongDate(today());
   drawHomeSummary(activeTopics, archivedTopics);
+  byId("workingOn").hidden = !activeTopics.length;
+  if (activeTopics.length) drawWorkingOn();
   drawTopicCards(activeTopics, archivedTopics);
 }
 
@@ -17,12 +22,32 @@ function drawHomeSummary(activeTopics, archivedTopics) {
   const summary = byId("homeSummary");
   summary.hidden = !activeTopics.length;
   summary.innerHTML = [
-    summaryCardHtml("Topics", activeTopics.length, `${archivedTopics.length} archived`),
-    summaryCardHtml("Tickets", all.count, ticketCountsText(all)),
-    summaryCardHtml("Days remaining", formatNumber(all.daysRemaining), "all active topics", { highlight: true }),
-    summaryCardHtml("Mantis Days remaining", formatNumber(all.rest), "all active topics", { highlight: true }),
-    summaryCardHtml("Logged", formatNumber(all.logged), "Mantis Days"),
-    summaryCardHtml("Saved time", formatSigned(all.saved), `Mantis Days · ${formatSigned(all.savedDays)} days`, {
+    summaryCardHtml({
+      label: "Topics",
+      value: activeTopics.length,
+      subtitle: `${archivedTopics.length} archived`,
+    }),
+    summaryCardHtml({
+      label: "Tickets",
+      value: all.count,
+      subtitle: ticketCountsText(all, true),
+      extra: progressBarHtml(all),
+    }),
+    summaryCardHtml({
+      label: "Remaining",
+      value: formatNumber(all.daysRemaining) + unitHtml("days"),
+      subtitle: `${formatNumber(all.rest)} Mantis Days · all active topics`,
+      highlight: true,
+    }),
+    summaryCardHtml({
+      label: "Logged",
+      value: formatNumber(all.logged) + unitHtml("MD"),
+      subtitle: "Mantis Days, all active topics",
+    }),
+    summaryCardHtml({
+      label: "Saved time",
+      value: formatSigned(all.saved) + unitHtml("MD"),
+      subtitle: `${formatSigned(all.savedDays)} days`,
       valueClass: savedColorClass(all.saved),
     }),
   ].join("");
@@ -64,8 +89,13 @@ function drawTopicCards(activeTopics, archivedTopics) {
 }
 
 function noTopicsMessage(someAreArchived) {
-  const text = someAreArchived
-    ? "All topics are archived — open “Archived topics” below to bring one back."
-    : "No topics yet — click “+ New topic” (e.g. “Hazardous Ticket Tracker”).";
-  return `<div class="card card-body text-center text-body-secondary py-5 empty-topics">${text}</div>`;
+  if (someAreArchived) {
+    return `<div class="card card-body text-center text-body-secondary py-5 empty-topics">
+      All topics are archived — open “Archived topics” below to bring one back.
+    </div>`;
+  }
+  return `<div class="card card-body text-center py-5 empty-topics">
+    <p class="mb-3 text-body-secondary">No topics yet. A topic is a group of tickets, for example “Hazardous Ticket Tracker”.</p>
+    <div><button type="button" class="btn btn-primary" data-act="newTopic">${icon("plus")}Create your first topic</button></div>
+  </div>`;
 }

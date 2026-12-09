@@ -76,6 +76,20 @@ function endDateOf(ticket) {
   return last;
 }
 
+// All Mantis Days logged on one day, on every ticket of every topic.
+// skipLog: a log to leave out (the one you are editing)
+function loggedOnDay(date, skipLog = null) {
+  let total = 0;
+  for (const topic of appData.topics) {
+    for (const ticket of topic.tickets) {
+      for (const log of ticket.logs) {
+        if (log.date === date && log !== skipLog) total += log.md;
+      }
+    }
+  }
+  return round2(total);
+}
+
 // Puts the logs in date order, oldest first
 function sortLogsByDate(ticket) {
   ticket.logs.sort((a, b) => a.date.localeCompare(b.date));

@@ -8,61 +8,323 @@
   display: none !important;
 }
 
+.min-w-0 {
+  min-width: 0;
+}
+
 /* Grey outline buttons: readable text in both light and dark theme */
 .btn-outline-secondary {
   --bs-btn-color: var(--bs-body-color);
+  --bs-btn-border-color: var(--bs-border-color);
 }
 
-/* ---------- Summary cards (the boxes with one big number) ---------- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  gap: 0.75rem;
+/* Green / red numbers are too dark on a dark background: use the lighter shades */
+[data-bs-theme="dark"] .text-success {
+  color: var(--bs-success-text-emphasis) !important;
 }
-.stat .card-body {
-  padding: 0.75rem 1rem;
-}
-.stat-label {
-  color: var(--bs-secondary-color);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.stat-value {
-  font-size: 1.6rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums; /* all digits the same width */
-  line-height: 1.3;
-}
-.stat-sub {
-  color: var(--bs-secondary-color);
-  font-size: 0.75rem;
+[data-bs-theme="dark"] .text-danger {
+  color: var(--bs-danger-text-emphasis) !important;
 }
 
-/* ---------- Icon-only buttons (✎ rename, ✕ delete, ↗ Mantis link…) ---------- */
+/* A clear outline when you move around with the keyboard */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.chip:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---------- Icons (js/shared-ui/icons.js) ---------- */
+.icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Space between an icon and the text after it */
+.btn .icon {
+  margin-right: 0.4em;
+}
+.btn.icon-only .icon {
+  margin-right: 0;
+}
+
+/* ---------- Icon-only buttons (✎ edit, ⋯ more, copy…) ---------- */
 .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
   border: 0;
+  border-radius: 0.4rem;
   background: none;
   color: var(--bs-secondary-color);
-  padding: 0.15rem 0.4rem;
-  line-height: 1.2;
-  border-radius: var(--bs-border-radius-sm);
   text-decoration: none;
 }
 .icon-btn:hover {
-  color: var(--bs-primary);
+  background: var(--bs-secondary-bg);
+  color: var(--bs-emphasis-color);
 }
 .icon-btn:disabled {
   opacity: 0.3;
-  color: var(--bs-secondary-color);
+  background: none;
   cursor: default;
 }
 .icon-btn.danger:hover:not(:disabled) {
   color: var(--bs-danger);
 }
-.icon-btn.link {
-  color: var(--bs-primary);
+
+/* ---------- Top bar ---------- */
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: var(--bs-body-bg);
+  border-bottom: 1px solid var(--bs-border-color);
 }
-.icon-btn.copied {
-  color: var(--bs-success);
+.app-bar > div {
+  min-height: 3.25rem;
+}
+.app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: var(--bs-emphasis-color);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.app-name .icon {
+  color: var(--bs-primary);
+  width: 1.2em;
+  height: 1.2em;
+}
+.app-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--bs-secondary-color);
+}
+.app-crumb > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The backup button: grey when all is fine, yellow when a backup is needed */
+.backup-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+.backup-status:hover {
+  color: var(--bs-emphasis-color);
+  background: var(--bs-secondary-bg);
+}
+.backup-status.needs-attention {
+  background: var(--bs-warning-bg-subtle);
+  border-color: var(--bs-warning-border-subtle);
+  color: var(--bs-warning-text-emphasis);
+  font-weight: 600;
+}
+
+/* ---------- Page header (title on the left, buttons on the right) ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bs-secondary-color);
+  margin-bottom: 0.6rem;
+}
+summary.section-title {
+  cursor: pointer;
+}
+
+/* ---------- Summary cards (the boxes with one big number) ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+.stat .card-body {
+  padding: 0.8rem 1rem;
+}
+.stat-highlight {
+  border-color: var(--bs-primary-border-subtle);
+  background: var(--bs-primary-bg-subtle);
+}
+.stat-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-value {
+  font-size: 1.55rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums; /* all digits the same width */
+  line-height: 1.3;
+}
+.stat-unit {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+}
+.stat-sub {
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+}
+.thin-progress {
+  height: 5px;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Status label (click to change), and status dots ---------- */
+.status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  border: 0;
+  font-size: 0.72rem;
+  padding: 0.35em 0.55em 0.35em 0.65em;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.status-btn .icon {
+  width: 0.9em;
+  height: 0.9em;
+  opacity: 0.7;
+}
+.status-btn:hover {
+  filter: brightness(0.92);
+}
+.status-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-todo {
+  background: var(--bs-secondary);
+}
+.dot-progress {
+  background: var(--bs-primary);
+}
+.dot-blocked {
+  background: var(--bs-danger);
+}
+.dot-waiting {
+  background: var(--bs-warning);
+}
+.dot-uat {
+  background: var(--bs-info);
+}
+.dot-done {
+  background: var(--bs-success);
+}
+
+/* ---------- Logged bar (how much of the estimate is logged) ---------- */
+.logged-bar {
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin: 3px 0 0 auto;
+  border-radius: 2px;
+  background: var(--bs-secondary-bg);
+  overflow: hidden;
+}
+.logged-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--bs-primary);
+}
+.logged-bar.over > span {
+  background: var(--bs-danger);
+}
+.logged-bar.closed > span {
+  background: var(--bs-success);
+}
+
+/* The main daily button: "Log" */
+.log-btn {
+  --bs-btn-padding-y: 0.15rem;
+  --bs-btn-padding-x: 0.55rem;
+  --bs-btn-font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* ---------- Menus (js/shared-ui/menu.js) ---------- */
+.app-menu {
+  position: fixed;
+  z-index: 1090;
+  min-width: 14rem;
+  max-width: 22rem;
+  padding: 0.35rem;
+  box-shadow: var(--bs-box-shadow);
+}
+.app-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.35rem;
+  font-size: 0.9rem;
+}
+.app-menu .dropdown-item .icon {
+  color: var(--bs-secondary-color);
+}
+.app-menu .dropdown-item.text-danger .icon {
+  color: inherit;
+}
+.app-menu .dropdown-item:disabled {
+  opacity: 0.5;
+}
+.app-menu .menu-note {
+  white-space: normal;
+  padding: 0.35rem 0.6rem;
+}
+
+/* ---------- "How it works" ---------- */
+.help summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.help ul {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+  max-width: 60rem;
+}
+.help li {
+  margin-bottom: 0.35rem;
 }

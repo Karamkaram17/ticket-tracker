@@ -1,6 +1,6 @@
 // ============================================================
 // TOPIC PAGE
-// Draws the page of one topic: title, settings, summary cards,
+// Draws the page of one topic: title, summary cards, status chips,
 // the tickets table and its totals row.
 // ============================================================
 
@@ -14,8 +14,8 @@ function rowOfTicket(ticketId) {
 
 // Draws everything again. Call this after every change on the topic page.
 function drawTopicPage() {
-  drawTitleAndSettings();
-  drawStatusFilter();
+  drawTopicTitle();
+  drawStatusChips();
   drawSortArrows();
   const tickets = visibleTickets();
   drawTicketRows(tickets);
@@ -23,32 +23,58 @@ function drawTopicPage() {
   drawTopicSummary(tickets);
 }
 
-// ---------- Title, settings and search box ----------
-function drawTitleAndSettings() {
-  byId("title").textContent = openTopic.title;
+// ---------- Title, the line under it, and the search box ----------
+function drawTopicTitle() {
+  // Don't touch the title while you are renaming it
+  if (byId("title").contentEditable !== "true") byId("title").textContent = openTopic.title;
   document.title = openTopic.title;
-  // Don't touch a box while you are typing in it
-  if (document.activeElement !== byId("rate")) byId("rate").value = openTopic.rate;
-  if (document.activeElement !== byId("base")) byId("base").value = openTopic.mantisBase;
+  byId("crumbTopic").textContent = openTopic.title;
+
+  const link = openTopic.mantisBase ? `Mantis links to ${escapeHtml(hostOf(openTopic.mantisBase))}` : "No Mantis link";
+  byId("topicMeta").innerHTML =
+    `1 Day = ${formatNumber(openTopic.rate)} Mantis Days · ${link} · ` +
+    `<button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-act="settings">Change</button>`;
+
   if (byId("search").value !== tableView.search) byId("search").value = tableView.search;
 }
 
-// ---------- Status filter: "All statuses (5)", "Open (3)", "To do (1)", … ----------
-function drawStatusFilter() {
+// "https://mantis.example.com/view.php?id=" → "mantis.example.com"
+function hostOf(link) {
+  try {
+    return new URL(link).host;
+  } catch (error) {
+    return link;
+  }
+}
+
+// ---------- Status chips: All 5 · Open 3 · In progress 2 · … ----------
+// Statuses with no tickets are left out (unless that filter is on).
+function drawStatusChips() {
   const countPerStatus = {};
   for (const ticket of openTopic.tickets) {
     countPerStatus[ticket.status] = (countPerStatus[ticket.status] || 0) + 1;
   }
   const openCount = openTopic.tickets.filter((ticket) => !isClosed(ticket)).length;
 
-  const choices = [
-    ["all", `All statuses (${openTopic.tickets.length})`],
-    ["open", `Open — not done / UAT (${openCount})`],
-    ...STATUSES.map((status) => [status.id, `${status.label} (${countPerStatus[status.id] || 0})`]),
+  const chips = [
+    { value: "all", label: "All", count: openTopic.tickets.length, tooltip: "All tickets" },
+    { value: "open", label: "Open", count: openCount, tooltip: "Not Done and not In UAT" },
   ];
-  byId("statusFilter").innerHTML = choices
-    .map(([value, label]) => `<option value="${value}" ${value === tableView.status ? "selected" : ""}>${label}</option>`)
-    .join("");
+  for (const status of STATUSES) {
+    const count = countPerStatus[status.id] || 0;
+    if (count || tableView.status === status.id) chips.push({ value: status.id, label: status.label, count, dot: status.id });
+  }
+
+  byId("statusChips").innerHTML = chips.map(chipHtml).join("");
+}
+
+function chipHtml(chip) {
+  const isOn = chip.value === tableView.status;
+  const dot = chip.dot ? `<span class="status-dot dot-${chip.dot}"></span>` : "";
+  return `
+    <button type="button" class="chip ${isOn ? "active" : ""}" data-status="${chip.value}" aria-pressed="${isOn}" title="${chip.tooltip || ""}">
+      ${dot}${chip.label}<span class="chip-count">${chip.count}</span>
+    </button>`;
 }
 
 // ---------- ▲ / ▼ next to the sorted column ----------
@@ -57,30 +83,37 @@ function drawSortArrows() {
     const isSorted = columnTitle.dataset.sort === tableView.sortColumn;
     columnTitle.classList.toggle("asc", isSorted && tableView.sortDirection === 1);
     columnTitle.classList.toggle("desc", isSorted && tableView.sortDirection === -1);
-    columnTitle.title = "Sort (click again to reverse, a third time to clear)";
+    const help = columnTitle.dataset.help ? columnTitle.dataset.help + "\n" : "";
+    columnTitle.title = help + "Click to sort (again to reverse, a third time to clear)";
   });
 }
 
 // ---------- The rows ----------
 function drawTicketRows(tickets) {
   if (!openTopic.tickets.length) {
-    ticketRows.innerHTML = emptyTableMessage("No tickets yet — click “+ Add ticket” or Import a file.");
+    ticketRows.innerHTML = emptyTableMessage(
+      `<p class="mb-3">No tickets yet.</p>
+       <button type="button" class="btn btn-primary btn-sm" data-act="addFirst">${icon("plus")}Add your first ticket</button>`,
+    );
   } else if (!tickets.length) {
-    ticketRows.innerHTML = emptyTableMessage("No tickets match the search / filter.");
+    ticketRows.innerHTML = emptyTableMessage(
+      `No tickets match the search / filter.
+       <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-act="clearView">Clear</button>`,
+    );
   } else {
     ticketRows.innerHTML = tickets.map(ticketRowHtml).join("");
   }
 }
 
-function emptyTableMessage(text) {
-  return `<tr><td colspan="13" class="text-center text-body-secondary py-4">${text}</td></tr>`;
+function emptyTableMessage(html) {
+  return `<tr class="empty-row"><td colspan="${COLUMN_COUNT}" class="text-center text-body-secondary py-5">${html}</td></tr>`;
 }
 
-// ---------- "Showing 2 of 5 · reordering is off  Clear" ----------
+// ---------- "Showing 2 of 5 · reordering is off · Clear" ----------
 function drawViewInfo(tickets) {
   byId("viewInfo").innerHTML = isCustomView()
-    ? `Showing ${tickets.length} of ${openTopic.tickets.length} · reordering is off
-       <button class="btn btn-sm btn-link py-0" id="clearView">Clear</button>`
+    ? `Showing ${tickets.length} of ${openTopic.tickets.length} · reordering is off ·
+       <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="clearView">Clear</button>`
     : "";
 }
 
@@ -95,19 +128,34 @@ function drawTopicSummary(shownTickets) {
   for (const ticket of doneThisWeek) mantisDaysThisWeek += mantisDaysOf(ticket);
 
   byId("summary").innerHTML = [
-    summaryCardHtml("Tickets", totals.count, ticketCountsText(totals, true)),
-    summaryCardHtml("Days remaining", formatNumber(totals.daysRemaining), `of ${formatNumber(totals.days)} days total`, {
+    summaryCardHtml({
+      label: "Tickets",
+      value: totals.count,
+      subtitle: ticketCountsText(totals, true),
+      extra: progressBarHtml(totals),
+    }),
+    summaryCardHtml({
+      label: "Remaining",
+      value: formatNumber(totals.daysRemaining) + unitHtml("days"),
+      subtitle: `${formatNumber(totals.rest)} of ${formatNumber(totals.mantisDays)} Mantis Days left`,
       highlight: true,
     }),
-    summaryCardHtml("Mantis Days remaining", formatNumber(totals.rest), `of ${formatNumber(totals.mantisDays)} Mantis Days total`, {
-      highlight: true,
+    summaryCardHtml({
+      label: "Logged",
+      value: formatNumber(totals.logged) + unitHtml("MD"),
+      subtitle: `${formatNumber(totals.loggedDays)} days`,
     }),
-    summaryCardHtml("Logged", formatNumber(totals.logged), `Mantis Days · ${formatNumber(totals.loggedDays)} days`),
-    summaryCardHtml("Rest", formatNumber(totals.rest), `Mantis Days · ${formatNumber(totals.daysRemaining)} days`),
-    summaryCardHtml("Saved time", formatSigned(totals.saved), `Mantis Days · ${formatSigned(totals.savedDays)} days`, {
+    summaryCardHtml({
+      label: "Saved time",
+      value: formatSigned(totals.saved) + unitHtml("MD"),
+      subtitle: `${formatSigned(totals.savedDays)} days`,
       valueClass: savedColorClass(totals.saved),
     }),
-    summaryCardHtml("Done last 7 days", doneThisWeek.length, `${formatNumber(mantisDaysThisWeek)} Mantis Days closed`),
+    summaryCardHtml({
+      label: "Done last 7 days",
+      value: doneThisWeek.length,
+      subtitle: `${formatNumber(mantisDaysThisWeek)} Mantis Days closed`,
+    }),
   ].join("");
 
   drawTotalsRow(shownTickets, totals.count);
@@ -115,9 +163,13 @@ function drawTopicSummary(shownTickets) {
 
 // The bold row under the table: totals of the tickets that are shown
 function drawTotalsRow(shownTickets, allCount) {
+  if (!shownTickets.length) {
+    byId("foot").innerHTML = "";
+    return;
+  }
   const shown = topicTotals({ tickets: shownTickets, rate: openTopic.rate });
   const label =
-    shownTickets.length === allCount ? `Total (${allCount} tickets)` : `Total (${shownTickets.length} of ${allCount} tickets shown)`;
+    shownTickets.length === allCount ? `Total (${allCount} tickets)` : `Total (${shownTickets.length} of ${allCount} shown)`;
   const savedColour = savedColorClass(shown.saved);
 
   byId("foot").innerHTML = `
@@ -126,12 +178,10 @@ function drawTotalsRow(shownTickets, allCount) {
       <td></td>
       <td>${label}</td>
       <td></td>
-      <td class="text-end">${formatNumber(shown.days)}</td>
-      <td class="text-end">${formatNumber(shown.mantisDays)}</td>
-      <td class="text-end">${formatNumber(shown.logged)}</td>
-      <td class="text-end">${formatNumber(shown.rest)}</td>
-      <td class="text-end ${savedColour}">${formatSigned(shown.saved)}</td>
-      <td class="text-end ${savedColour}">${formatSigned(shown.savedDays)}</td>
+      <td class="num">${formatNumber(shown.days)} d<span class="sub">${formatNumber(shown.mantisDays)} MD</span></td>
+      <td class="num">${formatNumber(shown.logged)}</td>
+      <td class="num">${formatNumber(shown.rest)}</td>
+      <td class="num ${savedColour}">${formatSigned(shown.saved)}<span class="sub">${formatSigned(shown.savedDays)} d</span></td>
       <td></td>
       <td></td>
       <td></td>

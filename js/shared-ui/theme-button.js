@@ -1,6 +1,6 @@
 // ============================================================
 // THEME BUTTON
-// The "☾ Dark" / "☀ Light" buttons. Your choice is remembered in this browser.
+// The ☾ / ☀ button in the top bar. Your choice is remembered in this browser.
 // ============================================================
 
 function isDarkTheme() {
@@ -9,9 +9,11 @@ function isDarkTheme() {
 
 // The button shows the theme you can switch TO
 function paintThemeButtons() {
-  const text = isDarkTheme() ? "☀ Light" : "☾ Dark";
+  const goingTo = isDarkTheme() ? "light" : "dark";
   document.querySelectorAll(".theme-toggle").forEach((button) => {
-    button.textContent = text;
+    button.innerHTML = icon(goingTo === "light" ? "sun" : "moon");
+    button.title = `Switch to the ${goingTo} theme`;
+    button.setAttribute("aria-label", button.title);
   });
 }
 

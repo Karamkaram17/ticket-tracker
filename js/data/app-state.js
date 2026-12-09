@@ -40,6 +40,11 @@ function newTableView() {
   };
 }
 
+// The topic a ticket belongs to
+function findTopicOfTicket(ticket) {
+  return appData.topics.find((topic) => topic.tickets.includes(ticket));
+}
+
 // Clears the search, the filter and the sort, but keeps open details open
 function clearSearchFilterSort() {
   const expanded = tableView.expanded;

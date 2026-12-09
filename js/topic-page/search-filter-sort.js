@@ -9,11 +9,9 @@ const SORT_RULES = {
   ticket: (a, b) => a.ticket.localeCompare(b.ticket, undefined, { numeric: true, sensitivity: "base" }),
   mantis: (a, b) => toNumber(a.mantis) - toNumber(b.mantis),
   dev: (a, b) => a.dev - b.dev,
-  md: (a, b) => mantisDaysOf(a) - mantisDaysOf(b),
   logged: (a, b) => loggedOf(a) - loggedOf(b),
   rest: (a, b) => restOf(a) - restOf(b),
   saved: (a, b) => savedOf(a) - savedOf(b),
-  savedDays: (a, b) => savedOf(a) - savedOf(b),
   start: (a, b) => startDateOf(a).localeCompare(startDateOf(b)),
   end: (a, b) => endDateOf(a).localeCompare(endDateOf(b)),
 };
@@ -68,14 +66,25 @@ function sortBy(column) {
   drawTopicPage();
 }
 
-// ---------- Connect the search box, the filter, the column titles and "Clear" ----------
+// ---------- Connect the search box, the status chips, the column titles and "Clear" ----------
 byId("search").addEventListener("input", (event) => {
   tableView.search = event.target.value;
   drawTopicPage();
 });
 
-byId("statusFilter").addEventListener("change", (event) => {
-  tableView.status = event.target.value;
+// Esc in the search box clears it
+byId("search").addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && event.target.value) {
+    event.preventDefault();
+    tableView.search = "";
+    drawTopicPage();
+  }
+});
+
+byId("statusChips").addEventListener("click", (event) => {
+  const chip = event.target.closest("[data-status]");
+  if (!chip) return;
+  tableView.status = chip.dataset.status;
   drawTopicPage();
 });
 

@@ -10,8 +10,9 @@ function toNumber(value) {
 }
 
 // Rounds to 2 decimals. Example: 1.23456 → 1.23
+// ("|| 0" turns -0 into 0, so we never show "-0.0")
 function round2(number) {
-  return Math.round(number * 100) / 100;
+  return Math.round(number * 100) / 100 || 0;
 }
 
 // A number ready to show on screen, with 1 or 2 decimals,

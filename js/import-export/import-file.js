@@ -1,7 +1,8 @@
 // ============================================================
 // IMPORT A FILE
 // Reads a .json file: a full export, an auto-save file, or the export of
-// one topic. The home page and the topic page share one hidden file picker.
+// one topic. The home page and the topic page share one hidden file picker
+// (the <input type="file"> at the top of ticket-tracker.html).
 // ============================================================
 
 // Where the import was started: "home" (adds topics) or "topic" (adds tickets)
@@ -112,16 +113,15 @@ function mergeTickets(topic, newTickets) {
   return { added, updated };
 }
 
-// ---------- Connect the Import buttons and the file picker ----------
-byId("importAllBtn").onclick = () => {
-  importInto = "home";
+// ---------- Open the file picker ----------
+// where: "home" (add topics) or "topic" (add tickets to the open topic)
+// Called from the "⋯" menus of the home page and the topic page.
+function startImport(where) {
+  importInto = where;
   byId("importFile").click();
-};
+}
 
-byId("importBtn").onclick = () => {
-  importInto = "topic";
-  byId("importFile").click();
-};
+// ---------- Read the file you picked ----------
 
 byId("importFile").onchange = async (event) => {
   const file = event.target.files[0];
@@ -132,6 +132,6 @@ byId("importFile").onchange = async (event) => {
     if (importInto === "home") await importTopics(topics);
     else await importIntoOpenTopic(topics);
   } catch (error) {
-    alert("Import failed: " + error.message);
+    showMessage("Import failed: " + error.message);
   }
 };

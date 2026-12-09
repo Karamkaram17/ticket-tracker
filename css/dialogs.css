@@ -1,11 +1,17 @@
 /* ============================================================
    DIALOGS
-   The pop-up windows (questions, ticket form, log form).
+   The pop-up windows (questions, topic, ticket and log forms).
    ============================================================ */
 
 dialog {
   max-width: 480px;
   width: calc(100% - 2rem);
+  padding: 1.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.8rem;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  box-shadow: var(--bs-box-shadow-lg);
 }
 /* The dark see-through layer behind a dialog */
 dialog::backdrop {
@@ -15,7 +21,28 @@ dialog::backdrop {
 #dlgMsg {
   white-space: pre-line;
 }
-/* The ticket and log forms are a bit wider */
+/* The forms are a bit wider */
 dialog.form-dlg {
   max-width: 560px;
+}
+
+/* Save on the right, Cancel next to it.
+   (In the HTML, Save comes first, so pressing Enter saves.) */
+.dialog-buttons {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.5rem;
+}
+
+/* Quick amounts in the log window: 0.1 · 0.2 · 0.25 · … */
+.quick-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.quick-picks .btn {
+  --bs-btn-padding-y: 0.1rem;
+  --bs-btn-padding-x: 0.6rem;
+  --bs-btn-font-size: 0.8rem;
+  border-radius: 999px;
 }

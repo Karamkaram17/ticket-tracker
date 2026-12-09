@@ -1,56 +1,47 @@
 // ============================================================
 // TOPIC CARD
 // The card of one topic on the home page.
+// The title is a real link: click it (or the card) to open the topic,
+// or middle-click to open it in a new tab.
 // ============================================================
 
-// position and list: where the card is, so the first ‹ and the last › can be turned off
-function topicCardHtml(topic, position, list) {
+function topicCardHtml(topic) {
   const totals = topicTotals(topic);
-  const percentClosed = totals.count ? Math.round((totals.closed / totals.count) * 100) : 0;
+  const blocked = totals.blocked ? `<span class="badge text-bg-danger">${totals.blocked} blocked</span>` : "";
 
   return `
-    <div class="card topic" data-topic="${topic.id}" tabindex="0" title="Open">
+    <div class="card topic-card" data-topic="${topic.id}">
       <div class="card-body d-flex flex-column gap-3">
 
         <div class="d-flex align-items-start gap-2">
-          <h2 class="h6 mb-0 flex-grow-1 text-break">${escapeHtml(topic.title)}</h2>
-          <div class="d-flex flex-wrap justify-content-end">
-            ${moveAndArchiveButtons(topic, position, list)}
-            <button class="icon-btn" data-act="renameTopic" title="Rename">✎</button>
-            <button class="icon-btn danger" data-act="delTopic" title="Delete topic">✕</button>
-          </div>
+          <h3 class="h6 mb-0 flex-grow-1 text-break">
+            <a class="topic-link stretched-link" href="#topic=${topic.id}">${escapeHtml(topic.title)}</a>
+          </h3>
+          <button type="button" class="icon-btn above-link" data-act="menu" title="Topic actions" aria-label="Actions for ${escapeHtml(topic.title)}">
+            ${icon("more")}
+          </button>
         </div>
 
         <div class="topic-stats">
           ${smallNumber("Tickets", totals.count)}
-          ${smallNumber("MD remaining", formatNumber(totals.rest))}
-          ${smallNumber("Days remaining", formatNumber(totals.daysRemaining))}
+          ${smallNumber("Days left", formatNumber(totals.daysRemaining))}
+          ${smallNumber("MD left", formatNumber(totals.rest))}
         </div>
 
-        <div class="progress topic-progress" role="progressbar" aria-valuenow="${percentClosed}" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar bg-success" style="width: ${percentClosed}%"></div>
+        <div>
+          <div class="d-flex align-items-center gap-2 small mb-1">
+            <span class="me-auto">${doneText(totals)}</span>
+            ${blocked}
+          </div>
+          ${progressBarHtml(totals)}
         </div>
 
         <div class="small text-body-secondary">
-          ${topicCardFooter(totals)}
+          ${loggedAndSavedText(totals)}
         </div>
 
       </div>
     </div>`;
-}
-
-// Archived topics only get "↺ Unarchive".
-// Active topics get "‹ move left", "› move right" and "⊟ archive".
-function moveAndArchiveButtons(topic, position, list) {
-  if (topic.archived) {
-    return `<button class="icon-btn" data-act="archive" title="Unarchive">↺</button>`;
-  }
-  const isFirst = position === 0;
-  const isLast = position === list.length - 1;
-  return `
-    <button class="icon-btn" data-act="moveLeft" title="Move left" ${isFirst ? "disabled" : ""}>‹</button>
-    <button class="icon-btn" data-act="moveRight" title="Move right" ${isLast ? "disabled" : ""}>›</button>
-    <button class="icon-btn" data-act="archive" title="Archive">⊟</button>`;
 }
 
 // A small label with a number under it
@@ -58,14 +49,19 @@ function smallNumber(label, value) {
   return `<div><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
 }
 
-// "1 of 4 done · logged 1.8 MD · saved +0.1 MD (+0.13 days)"
-function topicCardFooter(totals) {
-  const savedColour = savedColorClass(totals.saved);
+// "1 of 4 done · 1 in UAT"
+function doneText(totals) {
   let text = `${totals.done} of ${totals.count} done`;
   if (totals.inUat) text += ` · ${totals.inUat} in UAT`;
-  if (totals.blocked) text += ` · <span class="text-danger">${totals.blocked} blocked</span>`;
-  text += ` · logged ${formatNumber(totals.logged)} MD`;
-  text += ` · saved <span class="${savedColour}">${formatSigned(totals.saved)}</span> MD`;
-  text += ` (<span class="${savedColour}">${formatSigned(totals.savedDays)}</span> days)`;
   return text;
+}
+
+// "Logged 1.8 MD · saved +0.1 MD (+0.13 days)"
+function loggedAndSavedText(totals) {
+  const savedColour = savedColorClass(totals.saved);
+  return (
+    `Logged ${formatNumber(totals.logged)} MD · saved ` +
+    `<span class="${savedColour}">${formatSigned(totals.saved)}</span> MD ` +
+    `(<span class="${savedColour}">${formatSigned(totals.savedDays)}</span> days)`
+  );
 }

@@ -1,30 +1,47 @@
 // ============================================================
 // TICKET BUTTONS
-// What the small buttons in the table do:
-// copy link, log time, show details, edit, move, delete,
-// and edit / delete a daily log.
+// What the buttons in the table do:
+// status, show details, log time, edit, copy link, the "⋯" menu
+// (move, delete…), and edit / delete a daily log.
 // ============================================================
 
-// ---------- ⧉ Copy the Mantis link ----------
-// The button shows ✓ (or ✕ if it failed) for a moment
-async function copyMantisLink(button, ticket) {
+// ---------- Copy the Mantis link ----------
+async function copyMantisLink(ticket) {
   const worked = await copyText(mantisLink(ticket.mantis));
-  button.textContent = worked ? "✓" : "✕";
-  button.classList.toggle("copied", worked);
-  setTimeout(() => {
-    button.textContent = "⧉";
-    button.classList.remove("copied");
-  }, 1200);
+  showToast(worked ? `Copied the link of #${ticket.mantis}` : "Could not copy the link");
 }
 
-// ---------- ≡ Show or hide the notes & daily logs ----------
+// ---------- Show or hide the notes & daily logs ----------
 function toggleDetails(ticket) {
   if (tableView.expanded.has(ticket.id)) tableView.expanded.delete(ticket.id);
   else tableView.expanded.add(ticket.id);
   drawTopicPage();
 }
 
-// ---------- ✕ Delete a ticket ----------
+// ---------- The "⋯" menu of a row ----------
+function openTicketMenu(button, ticket) {
+  const link = mantisLink(ticket.mantis);
+  const isExpanded = tableView.expanded.has(ticket.id);
+  const items = [
+    { label: isExpanded ? "Hide notes & logs" : "Show notes & logs", icon: "notes", action: () => toggleDetails(ticket) },
+  ];
+  if (link) {
+    items.push(
+      { label: "Open in Mantis", icon: "external", action: () => window.open(link, "_blank", "noopener") },
+      { label: "Copy Mantis link", icon: "copy", action: () => copyMantisLink(ticket) },
+    );
+  }
+  items.push(
+    { label: "Move to another topic…", icon: "move", action: () => moveTicketToOtherTopic(ticket) },
+    "divider",
+    isClosed(ticket)
+      ? { label: "Delete ticket", icon: "trash", disabled: true, hint: "set the status back first" }
+      : { label: "Delete ticket…", icon: "trash", danger: true, action: () => deleteTicket(ticket) },
+  );
+  openMenu(button, items);
+}
+
+// ---------- Delete a ticket ----------
 async function deleteTicket(ticket) {
   const logCount = ticket.logs.length;
   let question = "Delete this ticket?\n\n";
@@ -36,26 +53,26 @@ async function deleteTicket(ticket) {
 
   if (!(await askToDelete(question, "Delete ticket"))) return;
 
-  changeWithUndo(`Deleted "${ticket.ticket || "ticket"}"`, () => {
+  changeWithUndo(`Deleted “${ticket.ticket || "ticket"}”`, () => {
     openTopic.tickets = openTopic.tickets.filter((t) => t.id !== ticket.id);
   });
   drawTopicPage();
 }
 
-// ---------- ✕ Delete one daily log ----------
+// ---------- Delete one daily log ----------
 async function deleteLog(ticket, log) {
-  let question = `Delete this log of "${ticket.ticket}"?\n\n${log.date} · ${formatNumber(log.md)} Mantis Days`;
+  let question = `Delete this log of “${ticket.ticket}”?\n\n${formatLongDate(log.date)} · ${formatNumber(log.md)} Mantis Days`;
   if (log.note) question += `\n${log.note}`;
 
   if (!(await askToDelete(question, "Delete log"))) return;
 
-  changeWithUndo(`Deleted the ${formatNumber(log.md)} MD log of ${log.date}`, () => {
+  changeWithUndo(`Deleted the ${formatNumber(log.md)} MD log of ${formatLongDate(log.date)}`, () => {
     ticket.logs = ticket.logs.filter((l) => l.id !== log.id);
   });
   drawTopicPage();
 }
 
-// ---------- ⇄ Move a ticket to the end of another topic ----------
+// ---------- Move a ticket to the end of another topic ----------
 // It keeps its Days estimate, so its Mantis Days follow the other topic's rate.
 async function moveTicketToOtherTopic(ticket) {
   const otherTopics = appData.topics.filter((topic) => topic.id !== openTopic.id);
@@ -74,7 +91,7 @@ async function moveTicketToOtherTopic(ticket) {
     if (target.tickets.some((t) => t.id === movedTicket.id)) movedTicket.id = newId();
     target.tickets.push(movedTicket);
     tableView.expanded.delete(ticket.id);
-    return `Moved "${name}" to "${target.title}"`;
+    return `Moved “${name}” to “${target.title}”`;
   });
   drawTopicPage();
 }
@@ -92,23 +109,30 @@ function moveChoiceHint(topic, ticket) {
 ticketRows.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-act]");
   if (!button) return;
+  const action = button.dataset.act;
+
+  // Buttons in the "no tickets" message
+  if (action === "addFirst") return openTicketDialog(null);
+  if (action === "clearView") {
+    clearSearchFilterSort();
+    return drawTopicPage();
+  }
 
   // The ticket of this row (a details row has data-details instead of data-id)
   const row = button.closest("tr[data-id], tr[data-details]");
   const ticketId = row.dataset.id || row.dataset.details;
   const ticket = openTopic.tickets.find((t) => t.id === ticketId);
-  const action = button.dataset.act;
 
-  if (action === "copy") await copyMantisLink(button, ticket);
+  if (action === "status") openStatusMenu(button, ticket);
   else if (action === "details") toggleDetails(ticket);
+  else if (action === "log") await openLogDialog(ticket, null, openTopic);
   else if (action === "edit") await openTicketDialog(ticket);
-  else if (action === "log") await openLogDialog(ticket, null);
-  else if (action === "move") await moveTicketToOtherTopic(ticket);
-  else if (action === "del") await deleteTicket(ticket);
+  else if (action === "copy") await copyMantisLink(ticket);
+  else if (action === "menu") openTicketMenu(button, ticket);
   else if (action === "editLog" || action === "delLog") {
     const logId = button.closest("tr[data-log]").dataset.log;
     const log = ticket.logs.find((l) => l.id === logId);
-    if (action === "editLog") await openLogDialog(ticket, log);
+    if (action === "editLog") await openLogDialog(ticket, log, openTopic);
     else await deleteLog(ticket, log);
   }
 });
@@ -116,7 +140,7 @@ ticketRows.addEventListener("click", async (event) => {
 // Double-click on a ticket's title to edit it
 ticketRows.addEventListener("dblclick", (event) => {
   const cell = event.target.closest(".ticket-cell");
-  if (!cell) return;
+  if (!cell || event.target.closest("button")) return;
   const ticket = openTopic.tickets.find((t) => t.id === cell.parentElement.dataset.id);
   if (ticket) openTicketDialog(ticket);
 });

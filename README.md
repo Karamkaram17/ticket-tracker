@@ -4,7 +4,7 @@ A small app to follow Mantis tickets: estimates, daily time logs, and how much t
 
 **To use it:** open `ticket-tracker.html` in your browser. There is nothing to install.
 (Everything works in any modern browser. *Auto-save to a file* needs Chrome or Edge.)
-Your data stays in the browser. Use *Export all* or *Auto-save to a file…* to keep a copy on disk.
+Your data stays in the browser. Use the backup button at the top to export it or link an auto-save file.
 
 ## Folders
 
@@ -13,18 +13,20 @@ ticket-tracker.html      the page: every button, table and dialog
 ticket-tracker.json      an example / backup of the data
 
 css/
-  base.css               used everywhere: summary cards, icon buttons
-  home-page.css          topic cards
-  topic-page.css         tickets table, row colours, drag and drop
+  base.css               used everywhere: top bar, icons, buttons, cards, menus
+  home-page.css          "Working on" and the topic cards
+  topic-page.css         toolbar, status chips, tickets table, drag and drop
   dialogs.css            pop-up windows
 
 js/
   setup/                 fixed values (statuses, defaults, storage names)
   helpers/               small tools: numbers, dates, text, Mantis links, files
   data/                  the data itself: maths, cleaning, saving, app memory
-  shared-ui/             pieces used on both pages: theme, cards, toast + undo, dialogs
-  backup/                auto-save file and the "last backup" bar
-  home-page/             the home page with all topics
+  shared-ui/             pieces used on both pages: icons, menus, questions,
+                         status label + menu, cards, toast + undo, shortcuts
+  backup/                auto-save file and the backup button in the top bar
+  dialogs/               the forms: topic, ticket, log time
+  home-page/             the home page: summary, "Working on", topic cards
   topic-page/            the page of one topic with its tickets
   import-export/         import a file, copy summary, CSV
   start-app.js           runs last: shows the right page
@@ -38,19 +40,34 @@ js/
 
 ## Where do I change…?
 
-| I want to change…                        | Look in                              |
-| ---------------------------------------- | ------------------------------------ |
-| the statuses, or the default rate / link | `js/setup/settings.js`               |
-| how Rest, Saved or the totals are counted | `js/data/ticket-math.js`             |
-| what the data looks like                 | `js/data/app-state.js` (top comment) |
-| a column or a button in the table        | `js/topic-page/table-rows.js`        |
-| what a table button does                 | `js/topic-page/ticket-buttons.js`    |
-| the summary cards of a topic             | `js/topic-page/topic-page.js`        |
-| a topic card on the home page            | `js/home-page/topic-card.js`         |
-| the add / edit ticket window             | `js/topic-page/ticket-dialog.js`     |
-| the log time window                      | `js/topic-page/log-dialog.js`        |
-| Copy summary or CSV                      | `js/import-export/reports.js`        |
-| colours and sizes                        | `css/`                               |
+| I want to change…                          | Look in                               |
+| ------------------------------------------ | ------------------------------------- |
+| the statuses, or the default rate / link   | `js/setup/settings.js`                |
+| how Rest, Saved or the totals are counted  | `js/data/ticket-math.js`              |
+| what the data looks like                   | `js/data/app-state.js` (top comment)  |
+| a column or a button in the table          | `js/topic-page/table-rows.js`         |
+| what a table button or a row's ⋯ menu does | `js/topic-page/ticket-buttons.js`     |
+| the summary cards or the status chips      | `js/topic-page/topic-page.js`         |
+| the ⋯ menu at the top of a topic           | `js/topic-page/topic-header.js`       |
+| "Working on" on the home page              | `js/home-page/working-on.js`          |
+| a topic card or its ⋯ menu                 | `js/home-page/`                       |
+| the add / edit ticket window               | `js/dialogs/ticket-dialog.js`         |
+| the log time window (quick amounts…)       | `js/dialogs/log-dialog.js`            |
+| the new topic / topic settings window      | `js/dialogs/topic-dialog.js`          |
+| the status label and its menu              | `js/shared-ui/ticket-bits.js`         |
+| an icon                                    | `js/shared-ui/icons.js`               |
+| keyboard shortcuts                         | `js/shared-ui/keyboard-shortcuts.js`  |
+| the backup button                          | `js/backup/backup-status.js`          |
+| Copy summary or CSV                        | `js/import-export/reports.js`         |
+| colours and sizes                          | `css/`                                |
+
+## Keyboard
+
+- **N**: new ticket (on a topic page) or new topic (on the home page)
+- **/**: search (on a topic page). **Esc** clears the search
+- **Ctrl+Z**: undo the last change
+- **Alt+↑ / ↓**: move a ticket up or down
+- In menus: **↑ / ↓** to move, **Enter** to pick, **Esc** to close
 
 ## Words used in the code
 
@@ -60,3 +77,4 @@ js/
 - **rate**: how many Mantis Days one of your days is worth (for example 0.8)
 - **openTopic**: the topic whose page is open (`null` on the home page)
 - **draw…()**: draws part of the page again from the data
+- **redrawPage()**: draws the page you are on again, after a change
