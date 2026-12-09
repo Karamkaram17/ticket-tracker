@@ -1,0 +1,94 @@
+/* ============================================================
+   TIMESHEET PAGE
+   A row per ticket, a box per day.
+   ============================================================ */
+
+.ts-table {
+  min-width: 860px;
+  --bs-table-border-color: var(--bs-border-color-translucent);
+}
+.ts-table thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+  --bs-table-bg-type: var(--bs-tertiary-bg);
+}
+.ts-ticket-col {
+  max-width: 320px;
+}
+.ts-day {
+  width: 5.25rem;
+  text-align: center;
+}
+.ts-total-col {
+  width: 5.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Weekend columns are greyed, today's column is blue */
+.ts-day.is-weekend {
+  --bs-table-bg-type: var(--bs-tertiary-bg);
+}
+.ts-table thead .ts-day.is-today {
+  color: var(--bs-primary);
+}
+.ts-day.is-today {
+  --bs-table-bg-type: var(--bs-primary-bg-subtle);
+}
+
+/* The topic heading above its tickets */
+.ts-topic-row td {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding-top: 0.7rem;
+}
+.ts-topic-row a {
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+.ts-topic-row a:hover {
+  color: var(--bs-primary);
+}
+
+/* The ticket name: a link that opens the ticket in its topic */
+.ts-ticket-link {
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+.ts-ticket-link:hover {
+  color: var(--bs-primary);
+  text-decoration: underline;
+}
+.ts-day {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A small dot in the corner: that day has a note */
+.ts-day.has-note {
+  position: relative;
+  cursor: help;
+}
+.ts-day.has-note::after {
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--bs-warning);
+  pointer-events: none;
+}
+
+.ts-table tfoot td {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid var(--bs-border-color);
+  border-bottom: 0;
+}

@@ -55,9 +55,10 @@ function archiveOrUnarchiveTopic(topic) {
 
 async function deleteTopic(topic) {
   const count = topic.tickets.length;
-  const question = `Delete the topic “${topic.title}” and its ${count} ticket${count === 1 ? "" : "s"}?`;
+  const question = `Delete the topic “${topic.title}” and its ${count} ticket${count === 1 ? "" : "s"}?\n\nIt goes to the recycle bin, where you can restore it.`;
   if (!(await askToDelete(question, "Delete topic"))) return;
-  changeWithUndo(`Deleted the topic “${topic.title}”`, () => {
+  changeWithUndo(`Moved the topic “${topic.title}” to the recycle bin`, () => {
+    putInBin("topic", topic);
     appData.topics = appData.topics.filter((t) => t.id !== topic.id);
   });
   drawHomePage();
@@ -70,7 +71,15 @@ function openHomeMenu(button) {
     "divider",
     { label: "Export all topics", icon: "download", hint: ".json", action: exportEverything },
     { label: "Import from a file…", icon: "upload", hint: ".json", action: () => startImport("home") },
+    "divider",
+    { label: "Recycle bin", icon: "trash", hint: binHint(), action: openBinDialog },
   ]);
+}
+
+// "3 items" next to "Recycle bin" in the menu
+function binHint() {
+  const count = appData.trash.length;
+  return count ? `${count} item${count === 1 ? "" : "s"}` : "empty";
 }
 
 // ---------- Connect the buttons ----------

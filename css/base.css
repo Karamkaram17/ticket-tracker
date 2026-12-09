@@ -328,3 +328,83 @@ summary.section-title {
 .help li {
   margin-bottom: 0.35rem;
 }
+
+/* ---------- Tags (js/helpers/tags.js): each tag always gets the same colour ---------- */
+.tag-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.tag-pill {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+button.tag-pill:hover {
+  filter: brightness(0.93);
+}
+.tag-colour-0 {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+.tag-colour-1 {
+  background: var(--bs-success-bg-subtle);
+  color: var(--bs-success-text-emphasis);
+}
+.tag-colour-2 {
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+}
+.tag-colour-3 {
+  background: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+.tag-colour-4 {
+  background: var(--bs-info-bg-subtle);
+  color: var(--bs-info-text-emphasis);
+}
+.tag-colour-5 {
+  background: var(--bs-secondary-bg);
+  color: var(--bs-emphasis-color);
+}
+
+/* ---------- Top bar: Timesheet and Search buttons ---------- */
+.app-nav-button,
+.search-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+.app-nav-button:hover,
+.search-button:hover {
+  color: var(--bs-emphasis-color);
+  background: var(--bs-secondary-bg);
+}
+.app-nav-button.active {
+  color: var(--bs-primary-text-emphasis);
+  background: var(--bs-primary-bg-subtle);
+  border-color: var(--bs-primary-border-subtle);
+}
+.search-button kbd {
+  font-size: 0.68rem;
+  padding: 0.05rem 0.3rem;
+  background: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+/* On a phone: icons only */
+@media (max-width: 575.98px) {
+  .app-nav-button span,
+  .search-button span,
+  .search-button kbd {
+    display: none;
+  }
+}

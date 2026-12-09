@@ -10,6 +10,7 @@ const autoSave = {
   canWrite: false, // did the browser give us permission to write?
   error: null, // text of the last problem
   timer: null, // waits a moment after a change before writing
+  fileChecked: false, // did we look whether the file has newer data? (see backup/restore.js)
 };
 
 // ---------- When was the last backup? ----------
@@ -46,6 +47,15 @@ async function startAutoSave() {
     }
   }
   drawBackupStatus();
+  // Still allowed to use the file: look right away whether it has newer data
+  if (autoSave.file && autoSave.canWrite) await checkFileBeforeWriting();
+}
+
+// The first time only: offer the file's data when it is newer than this browser's
+async function checkFileBeforeWriting() {
+  if (autoSave.fileChecked) return;
+  autoSave.fileChecked = true;
+  await offerNewerFileData();
 }
 
 // After a reload, the browser wants your permission again before we may write the file.
@@ -84,13 +94,15 @@ async function linkAutoSaveFile() {
   autoSave.file = file;
   autoSave.canWrite = true;
   autoSave.error = null;
+  autoSave.fileChecked = false; // a file you pick may already hold data: look before writing
   try {
     await rememberFile(file);
   } catch (error) {
     autoSave.error = "the file can't be remembered after a reload";
   }
+  // The message comes first: if the file's data is loaded next, its "Undo" message must stay on screen
+  showToast(`Auto-saving to ${file.name}`);
   await writeAutoSaveFile();
-  if (autoSave.canWrite) showToast(`Auto-saving to ${file.name}`);
 }
 
 // "Resume": after a reload the browser asks for permission again
@@ -102,8 +114,8 @@ async function resumeAutoSave() {
     autoSave.error = error.message;
   }
   if (autoSave.canWrite) {
-    await writeAutoSaveFile();
     showToast(`Auto-saving to ${autoSave.file.name} again`);
+    await writeAutoSaveFile();
   } else {
     drawBackupStatus();
   }
@@ -131,6 +143,8 @@ function scheduleAutoSave() {
 
 async function writeAutoSaveFile() {
   if (!autoSave.file || !autoSave.canWrite) return;
+  // Never overwrite newer data in the file without asking (see backup/restore.js)
+  await checkFileBeforeWriting();
   try {
     const writer = await autoSave.file.createWritable();
     await writer.write(JSON.stringify(appData, null, 2));

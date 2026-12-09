@@ -19,11 +19,12 @@ function loadData() {
       } catch (ignored) {}
     }
   }
-  return { topics: [] };
+  return { topics: [], trash: [], savedAt: 0 };
 }
 
 // Saves all data. Call this after every change.
 function saveData() {
+  appData.savedAt = Date.now(); // tells which copy is newer (browser or auto-save file)
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     if (!loadProblem) showSaveError(null);

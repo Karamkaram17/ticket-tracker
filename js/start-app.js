@@ -6,30 +6,44 @@
 
 const homeView = byId("homeView");
 const topicView = byId("topicView");
+const timesheetView = byId("timesheetView");
 
 // The address decides the page:
-//   ticket-tracker.html#topic=abc123  → the page of topic abc123
-//   anything else                     → the home page
+//   ticket-tracker.html#topic=abc123            → the page of topic abc123
+//   ticket-tracker.html#timesheet               → the timesheet, this week
+//   ticket-tracker.html#timesheet=2026-12-07    → the timesheet, that week
+//   anything else                               → the home page
 function showCurrentPage(scrollToTop = true) {
   closeMenu(false);
-  const found = location.hash.match(/^#topic=(.+)$/);
-  const topic = found ? appData.topics.find((t) => t.id === found[1]) || null : null;
+  const topicMatch = location.hash.match(/^#topic=(.+)$/);
+  const timesheetMatch = location.hash.match(/^#timesheet(?:=(\d{4}-\d{2}-\d{2}))?$/);
+  const topic = topicMatch ? appData.topics.find((t) => t.id === topicMatch[1]) || null : null;
 
-  // Another topic (or the home page): start with a fresh search / filter / sort
+  // Another topic (or another page): start with a fresh search / filter / sort
   if (!topic || !openTopic || topic.id !== openTopic.id) tableView = newTableView();
   openTopic = topic;
+  currentPage = topic ? "topic" : timesheetMatch ? "timesheet" : "home";
 
-  homeView.hidden = !!openTopic;
-  topicView.hidden = !openTopic;
-  byId("crumb").hidden = !openTopic;
-  if (openTopic) {
+  homeView.hidden = currentPage !== "home";
+  topicView.hidden = currentPage !== "topic";
+  timesheetView.hidden = currentPage !== "timesheet";
+  byId("crumb").hidden = currentPage !== "topic";
+  byId("timesheetBtn").classList.toggle("active", currentPage === "timesheet");
+
+  if (currentPage === "topic") {
     drawTopicPage();
+  } else if (currentPage === "timesheet") {
+    timesheetWeek = mondayOf(timesheetMatch[1] || today());
+    drawTimesheetPage();
   } else {
     document.title = "Ticket Tracker";
     drawHomePage();
   }
   drawBackupStatus();
   if (scrollToTop) window.scrollTo(0, 0);
+
+  // Search everything asked to show one ticket (see dialogs/search-dialog.js)
+  if (currentPage === "topic" && ticketToShow) showWaitingTicket();
 }
 
 // Draws the page you are on again, after a change (keeps the scroll position)

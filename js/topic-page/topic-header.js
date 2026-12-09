@@ -27,9 +27,10 @@ function exportOpenTopic() {
 async function deleteAllTickets() {
   const count = openTopic.tickets.length;
   if (!count) return;
-  const question = `Delete all ${count} tickets of “${openTopic.title}”?\n\nThe topic itself stays.`;
+  const question = `Delete all ${count} tickets of “${openTopic.title}”?\n\nThey go to the recycle bin. The topic itself stays.`;
   if (!(await askToDelete(question, `Delete ${count} tickets`))) return;
-  changeWithUndo(`Deleted all tickets of “${openTopic.title}”`, () => {
+  changeWithUndo(`Moved all tickets of “${openTopic.title}” to the recycle bin`, () => {
+    for (const ticket of openTopic.tickets) putInBin("ticket", ticket, openTopic);
     openTopic.tickets = [];
   });
   drawTopicPage();

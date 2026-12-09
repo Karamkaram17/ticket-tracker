@@ -19,13 +19,15 @@ const SORT_RULES = {
 // True when a search, a filter or a sort is on.
 // (Then you can't reorder tickets by hand.)
 function isCustomView() {
-  return !!(tableView.search.trim() || tableView.status !== "all" || tableView.sortColumn);
+  return !!(tableView.search.trim() || tableView.status !== "all" || tableView.tag || tableView.sortColumn);
 }
 
-// The tickets to show, after the search, the status filter and the sort
+// The tickets to show, after the search, the status and tag filters, and the sort
 function visibleTickets() {
   const searchText = tableView.search.trim().toLowerCase();
-  let tickets = openTopic.tickets.filter((ticket) => passesStatusFilter(ticket) && matchesSearch(ticket, searchText));
+  let tickets = openTopic.tickets.filter(
+    (ticket) => passesStatusFilter(ticket) && passesTagFilter(ticket) && matchesSearch(ticket, searchText),
+  );
 
   if (tableView.sortColumn) {
     const compare = SORT_RULES[tableView.sortColumn];
@@ -40,13 +42,26 @@ function passesStatusFilter(ticket) {
   return ticket.status === tableView.status;
 }
 
-// Looks for the text in the title, the Mantis number, the Jira key, the notes, the status and the log notes
+// "" = no tag filter
+function passesTagFilter(ticket) {
+  return !tableView.tag || hasTag(ticket, tableView.tag);
+}
+
+// Shows only the tickets with this tag (or all again when it is already the filter)
+function filterByTag(tag) {
+  const isAlreadyOn = tableView.tag.toLowerCase() === tag.toLowerCase();
+  tableView.tag = isAlreadyOn ? "" : tag;
+  drawTopicPage();
+}
+
+// Looks for the text in the title, the Mantis number, the Jira key, the tags, the notes, the status and the log notes
 function matchesSearch(ticket, searchText) {
   if (!searchText) return true;
   const placesToLook = [
     ticket.ticket,
     ticket.mantis,
     ticket.jira || "",
+    ...(ticket.tags || []),
     ticket.notes,
     statusLabel(ticket.status),
     ...ticket.logs.map((log) => log.note),
@@ -83,6 +98,8 @@ byId("search").addEventListener("keydown", (event) => {
 });
 
 byId("statusChips").addEventListener("click", (event) => {
+  const tagChip = event.target.closest("[data-tag]");
+  if (tagChip) return filterByTag(tagChip.dataset.tag);
   const chip = event.target.closest("[data-status]");
   if (!chip) return;
   tableView.status = chip.dataset.status;

@@ -367,3 +367,56 @@ tr.details {
 .logs .log-buttons-col {
   width: 70px;
 }
+
+/* ---------- Tags in the table and the toolbar ---------- */
+.ticket-cell .tag-pills {
+  display: flex;
+  margin-top: 0.2rem;
+}
+/* A thin line between the status chips and the tag chips */
+.chip-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.15rem 0.2rem;
+  background: var(--bs-border-color);
+}
+.tag-dot {
+  border-radius: 2px;
+}
+
+/* A ticket opened from "Search everything" flashes for a moment */
+@keyframes flash-row {
+  from {
+    --bs-table-bg-state: var(--bs-warning-bg-subtle);
+  }
+  to {
+    --bs-table-bg-state: transparent;
+  }
+}
+.tickets > tbody > tr.flash > td {
+  animation: flash-row 2s ease-out;
+  background-color: transparent;
+}
+.tickets > tbody > tr.flash {
+  outline: 2px solid var(--bs-warning-border-subtle);
+  outline-offset: -2px;
+}
+/* The dot of a tag chip uses the strong colour, so it shows in both themes */
+.tag-dot.tag-colour-0 {
+  background: var(--bs-primary);
+}
+.tag-dot.tag-colour-1 {
+  background: var(--bs-success);
+}
+.tag-dot.tag-colour-2 {
+  background: var(--bs-warning);
+}
+.tag-dot.tag-colour-3 {
+  background: var(--bs-danger);
+}
+.tag-dot.tag-colour-4 {
+  background: var(--bs-info);
+}
+.tag-dot.tag-colour-5 {
+  background: var(--bs-secondary);
+}

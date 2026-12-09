@@ -54,7 +54,7 @@ function openTicketMenu(button, ticket) {
 // ---------- Delete a ticket ----------
 async function deleteTicket(ticket) {
   const logCount = ticket.logs.length;
-  let question = "Delete this ticket?\n\n";
+  let question = "Move this ticket to the recycle bin?\n\n";
   question += (ticket.mantis ? `#${ticket.mantis} · ` : "") + ticket.ticket;
   question += `\n${statusLabel(ticket.status)} · ${formatNumber(ticket.dev)} days`;
   if (logCount) {
@@ -63,7 +63,8 @@ async function deleteTicket(ticket) {
 
   if (!(await askToDelete(question, "Delete ticket"))) return;
 
-  changeWithUndo(`Deleted “${ticket.ticket || "ticket"}”`, () => {
+  changeWithUndo(`Moved “${ticket.ticket || "ticket"}” to the recycle bin`, () => {
+    putInBin("ticket", ticket, openTopic);
     openTopic.tickets = openTopic.tickets.filter((t) => t.id !== ticket.id);
   });
   drawTopicPage();
@@ -147,6 +148,7 @@ ticketRows.addEventListener("click", async (event) => {
   const ticket = openTopic.tickets.find((t) => t.id === ticketId);
 
   if (action === "status") openStatusMenu(button, ticket);
+  else if (action === "tag") filterByTag(button.dataset.tag);
   else if (action === "details") toggleDetails(ticket);
   else if (action === "log") await openLogDialog(ticket, null, openTopic);
   else if (action === "edit") await openTicketDialog(ticket);

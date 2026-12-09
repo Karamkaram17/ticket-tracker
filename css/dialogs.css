@@ -99,3 +99,83 @@ dialog.wide-dlg {
 .report-table label {
   cursor: pointer;
 }
+
+/* ---------- Recycle bin window ---------- */
+.bin-list {
+  max-height: 55vh;
+  overflow: auto;
+}
+.bin-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+.bin-entry:first-child {
+  border-top: 0;
+}
+
+/* Tag suggestions in the ticket window: the ones already added are outlined */
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.tag-suggestions .tag-pill {
+  opacity: 0.75;
+}
+.tag-suggestions .tag-pill.is-in {
+  opacity: 1;
+  outline: 1.5px solid currentColor;
+}
+
+/* ---------- Search everything (Ctrl+K) ---------- */
+dialog.search-dlg {
+  max-width: 680px;
+  padding: 0;
+  margin-top: 10vh;
+}
+.palette-box {
+  padding: 1rem;
+}
+.palette-search {
+  width: 100%;
+}
+.palette-search input {
+  font-size: 1.05rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+.palette-list {
+  max-height: 55vh;
+  overflow: auto;
+  margin-top: 0.75rem;
+}
+.palette-heading {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color);
+  padding: 0 0.6rem 0.3rem;
+}
+.palette-result {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.palette-result.active {
+  background: var(--bs-primary-bg-subtle);
+}
+.palette-help {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+.bin-entry .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

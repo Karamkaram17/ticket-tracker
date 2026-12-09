@@ -74,6 +74,11 @@ function openBackupMenu(button) {
     items.push({ note: "Auto-save to a file needs Chrome or Edge." });
   }
   items.push({ label: "Export all now", icon: "download", hint: ".json", action: exportEverything });
+  items.push("divider");
+  if (autoSave.file) {
+    items.push({ label: "Restore from the auto-save file", icon: "unarchive", action: restoreFromAutoSaveFile });
+  }
+  items.push({ label: "Restore everything from a file…", icon: "upload", hint: ".json", action: startRestoreFromFile });
   openMenu(button, items);
 }
 

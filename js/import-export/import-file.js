@@ -5,7 +5,9 @@
 // (the <input type="file"> at the top of ticket-tracker.html).
 // ============================================================
 
-// Where the import was started: "home" (adds topics) or "topic" (adds tickets)
+// What the picked file is for:
+//   "home"    = add its topics,  "topic" = add its tickets to the open topic,
+//   "restore" = replace everything with it (see backup/restore.js)
 let importInto = "home";
 
 // ---------- Ask what to do with the topics of the file (home page) ----------
@@ -117,8 +119,8 @@ function mergeTickets(topic, newTickets) {
 }
 
 // ---------- Open the file picker ----------
-// where: "home" (add topics) or "topic" (add tickets to the open topic)
-// Called from the "⋯" menus of the home page and the topic page.
+// where: "home", "topic" or "restore" (see importInto above)
+// Called from the "⋯" menus and the backup menu.
 function startImport(where) {
   importInto = where;
   byId("importFile").click();
@@ -131,10 +133,12 @@ byId("importFile").onchange = async (event) => {
   event.target.value = ""; // so picking the same file again still works
   if (!file) return;
   try {
-    const topics = topicsFromFile(JSON.parse(await file.text()));
+    const parsed = JSON.parse(await file.text());
+    if (importInto === "restore") return await restoreFromFileData(parsed, file.name);
+    const topics = topicsFromFile(parsed);
     if (importInto === "home") await importTopics(topics);
     else await importIntoOpenTopic(topics);
   } catch (error) {
-    showMessage("Import failed: " + error.message);
+    showMessage(`${importInto === "restore" ? "Restore" : "Import"} failed: ${error.message}`);
   }
 };

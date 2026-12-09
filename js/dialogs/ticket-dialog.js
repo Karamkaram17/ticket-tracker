@@ -9,6 +9,7 @@ const ticketForm = {
   title: byId("tfTicket"),
   mantis: byId("tfMantis"),
   jira: byId("tfJira"),
+  tags: byId("tfTags"),
   days: byId("tfDev"),
   status: byId("tfStatus"),
   notes: byId("tfNotes"),
@@ -39,6 +40,37 @@ ticketForm.title.addEventListener("input", () => {
   }
 });
 
+// ---------- Tags: type them (with commas), or click a tag you used before ----------
+// The suggestions are the tags of all your tickets; the ones already in the box are highlighted.
+function drawTagSuggestions() {
+  const typed = cleanTags(ticketForm.tags.value).map((tag) => tag.toLowerCase());
+  const suggestions = allTags();
+  byId("tfTagSuggestions").innerHTML = suggestions.length
+    ? suggestions
+        .map((tag) => {
+          const isIn = typed.includes(tag.toLowerCase());
+          return `<button type="button" class="tag-pill tag-colour-${tagColour(tag)} ${isIn ? "is-in" : ""}" data-suggest="${escapeHtml(tag)}"
+            title="${isIn ? "Remove" : "Add"} “${escapeHtml(tag)}”">${isIn ? "✓ " : "+ "}${escapeHtml(tag)}</button>`;
+        })
+        .join("")
+    : "";
+}
+
+// Clicking a suggestion adds the tag to the box, or takes it out again
+function toggleTagInBox(tag) {
+  const tags = cleanTags(ticketForm.tags.value);
+  const without = tags.filter((t) => t.toLowerCase() !== tag.toLowerCase());
+  const newTags = without.length === tags.length ? [...tags, tag] : without;
+  ticketForm.tags.value = newTags.join(", ");
+  drawTagSuggestions();
+}
+
+ticketForm.tags.addEventListener("input", drawTagSuggestions);
+byId("tfTagSuggestions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-suggest]");
+  if (button) toggleTagInBox(button.dataset.suggest);
+});
+
 // ---------- Show the estimate in Mantis Days too ----------
 function showEstimateInMantisDays() {
   const days = toNumber(ticketForm.days.value);
@@ -60,6 +92,8 @@ async function openTicketDialog(ticket) {
   ticketForm.title.value = isNew ? "" : ticket.ticket;
   ticketForm.mantis.value = isNew ? "" : ticket.mantis;
   ticketForm.jira.value = isNew ? "" : ticket.jira || "";
+  ticketForm.tags.value = isNew ? "" : (ticket.tags || []).join(", ");
+  drawTagSuggestions();
   ticketForm.days.value = isNew ? 1 : ticket.dev;
   ticketForm.status.value = isNew ? "todo" : ticket.status;
   ticketForm.notes.value = isNew ? "" : ticket.notes;
@@ -76,6 +110,7 @@ async function openTicketDialog(ticket) {
     ticket: ticketForm.title.value.trim(),
     mantis: mantisNumber(ticketForm.mantis.value),
     jira: usesJira() ? jiraKey(ticketForm.jira.value) : oldJira,
+    tags: cleanTags(ticketForm.tags.value),
     dev: Math.max(0, toNumber(ticketForm.days.value)),
     status: STATUS_IDS.includes(ticketForm.status.value) ? ticketForm.status.value : "todo",
     notes: ticketForm.notes.value.trim(),

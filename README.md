@@ -16,19 +16,21 @@ css/
   base.css               used everywhere: top bar, icons, buttons, cards, menus
   home-page.css          "Working on" and the topic cards
   topic-page.css         toolbar, status chips, tickets table, drag and drop
+  timesheet.css          the timesheet grid
   dialogs.css            pop-up windows
 
 js/
   setup/                 fixed values (statuses, defaults, storage names)
-  helpers/               small tools: numbers, dates, text, Mantis and Jira links, files
-  data/                  the data itself: maths, cleaning, saving, app memory
-  shared-ui/             pieces used on both pages: icons, menus, questions,
+  helpers/               small tools: numbers, dates, text, Mantis and Jira links, tags, files
+  data/                  the data itself: maths, cleaning, saving, app memory, recycle bin
+  shared-ui/             pieces used on every page: icons, menus, questions,
                          status label + menu, cards, toast + undo, shortcuts
-  backup/                auto-save file and the backup button in the top bar
-  dialogs/               the forms: topic, ticket, log time
+  backup/                auto-save file, restoring, and the backup button in the top bar
+  dialogs/               the windows: topic, ticket, log time, recycle bin, search everything
   home-page/             the home page: summary, "Working on", topic cards
   topic-page/            the page of one topic with its tickets
-  import-export/         import a file, copy summary, CSV
+  timesheet/             the timesheet page: one week of logged time (read only)
+  import-export/         import a file, copy summary, CSV, Report
   start-app.js           runs last: shows the right page
 ```
 
@@ -62,13 +64,20 @@ js/
 | keyboard shortcuts                         | `js/shared-ui/keyboard-shortcuts.js`  |
 | the − / + number boxes (steps of 0.1, 0.5) | `js/shared-ui/number-steppers.js`     |
 | folding "Working on" (and other prefs)     | `js/data/storage.js` (preferences)    |
+| tags (colours, cleaning)                   | `js/helpers/tags.js`                  |
+| the timesheet page (read only)             | `js/timesheet/timesheet-page.js`      |
+| search everything (Ctrl+K)                 | `js/dialogs/search-dialog.js`         |
+| the recycle bin                            | `js/data/recycle-bin.js`, `js/dialogs/bin-dialog.js` |
 | the backup button                          | `js/backup/backup-status.js`          |
+| restoring from the auto-save file / a file | `js/backup/restore.js`                |
 | Copy summary or CSV                        | `js/import-export/reports.js`         |
 | the Report window (days + MD, by month)    | `js/import-export/report-export.js`   |
 | colours and sizes                          | `css/`                                |
 
 ## Keyboard
 
+- **Ctrl+K**: search all tickets, everywhere (Enter opens, Ctrl+Enter logs time)
+- **T**: the timesheet (read only; **Add log** to log time)
 - **N**: new ticket (on a topic page) or new topic (on the home page)
 - **/**: search (on a topic page). **Esc** clears the search
 - **Ctrl+Z**: undo the last change
@@ -82,6 +91,10 @@ js/
 - **ticket**: one Mantis ticket. `ticket.ticket` is its title, `ticket.dev` is your estimate in days, `ticket.jira` its Jira key (only used for the link)
 - **log**: time spent on a ticket on one day. `log.md` is in Mantis Days
 - **rate**: how many Mantis Days one of your days is worth (for example 0.8)
-- **openTopic**: the topic whose page is open (`null` on the home page)
+- **tags**: short words on a ticket (`ticket.tags`, like `["bug"]`)
+- **trash**: the recycle bin (`appData.trash`): deleted tickets and topics, until you empty it
+- **savedAt**: when the data was last saved, to tell whether the auto-save file is newer than the browser
+- **currentPage**: `"home"`, `"topic"` or `"timesheet"`
+- **openTopic**: the topic whose page is open (`null` on the other pages)
 - **draw…()**: draws part of the page again from the data
 - **redrawPage()**: draws the page you are on again, after a change

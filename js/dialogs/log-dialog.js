@@ -18,14 +18,15 @@ const QUICK_AMOUNTS = [0.1, 0.2, 0.25, 0.5];
 let logBeingEdited = null;
 
 // ticket = the ticket,  log = the log to edit, or null to add a new log
-async function openLogDialog(ticket, log, topic = findTopicOfTicket(ticket)) {
+// date = the day a new log starts on (the timesheet passes the day you double-clicked)
+async function openLogDialog(ticket, log, topic = findTopicOfTicket(ticket), date = today()) {
   const isNew = !log;
   logBeingEdited = log;
 
   byId("logDlgTitle").textContent = isNew ? "Log time" : "Edit log";
   byId("logDlgTicket").textContent = ticketName(ticket);
   byId("logDlgTopic").textContent = topic.title;
-  logForm.date.value = isNew ? today() : log.date;
+  logForm.date.value = isNew ? date : log.date;
   logForm.mantisDays.value = isNew ? "" : log.md;
   logForm.note.value = isNew ? "" : log.note;
   drawQuickAmounts(ticket, topic, isNew);

@@ -72,8 +72,11 @@ function ticketCellHtml(ticket, isExpanded) {
         <div class="d-flex align-items-start gap-1">
           <button type="button" class="icon-btn expand-btn" data-act="details" aria-expanded="${isExpanded}"
             title="${escapeHtml(detailsTooltip(ticket))}" aria-label="Show notes and daily logs">${icon("chevron-right")}</button>
-          <span class="ticket-title">${escapeHtml(ticket.ticket)}</span>
-          ${notesIcon}
+          <div class="min-w-0">
+            <span class="ticket-title">${escapeHtml(ticket.ticket)}</span>
+            ${notesIcon}
+            ${tagPillsHtml(ticket.tags, true)}
+          </div>
         </div>
       </td>`;
 }

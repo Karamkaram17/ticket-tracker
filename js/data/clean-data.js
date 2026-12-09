@@ -6,13 +6,43 @@
 // two items share the same id.
 // ============================================================
 
-// All data: { topics: [...] }
+// All data: { topics: [...], trash: [...], savedAt }
+//   trash   = the recycle bin (deleted tickets and topics, see data/recycle-bin.js)
+//   savedAt = when the data was last saved (a timestamp), to tell which copy is newer
 function cleanAllData(data) {
   if (!data || !Array.isArray(data.topics)) {
     throw new Error("Invalid data: expected { topics: [...] }");
   }
   const topics = data.topics.map(cleanTopic);
-  return { topics: makeIdsUnique(topics) };
+  return {
+    topics: makeIdsUnique(topics),
+    trash: cleanTrash(data.trash),
+    savedAt: toNumber(data.savedAt) || 0,
+  };
+}
+
+// The recycle bin: [{ id, kind, deletedAt, fromTopicId, fromTopicTitle, item }]
+//   kind = "ticket" or "topic",  item = the deleted ticket or topic
+// Broken entries are dropped.
+function cleanTrash(trash) {
+  if (!Array.isArray(trash)) return [];
+  const cleaned = [];
+  for (const entry of trash) {
+    try {
+      if (!entry || (entry.kind !== "ticket" && entry.kind !== "topic")) continue;
+      cleaned.push({
+        id: safeId(entry.id),
+        kind: entry.kind,
+        deletedAt: toNumber(entry.deletedAt) || Date.now(),
+        fromTopicId: String(entry.fromTopicId ?? ""),
+        fromTopicTitle: String(entry.fromTopicTitle ?? ""),
+        item: entry.kind === "topic" ? cleanTopic(entry.item) : cleanTicket(entry.item),
+      });
+    } catch (error) {
+      console.warn("Dropped a broken recycle bin entry", error);
+    }
+  }
+  return makeIdsUnique(cleaned);
 }
 
 // One topic: { id, title, rate, mantisBase, jiraEnabled, jiraBase, archived, tickets: [...] }
@@ -33,8 +63,9 @@ function cleanTopic(topic) {
   };
 }
 
-// One ticket: { id, ticket, mantis, jira, dev, status, notes, created, logs: [...] }
+// One ticket: { id, ticket, mantis, jira, tags, dev, status, notes, created, logs: [...] }
 //   ticket  = the title text,  mantis = the Mantis number,  jira = the Jira key,
+//   tags    = short words like "bug" (see helpers/tags.js),
 //   dev     = your estimate in days,  created = the day it was added
 function cleanTicket(ticket) {
   ticket = ticket || {};
@@ -43,6 +74,7 @@ function cleanTicket(ticket) {
     ticket: String(ticket.ticket ?? ""),
     mantis: mantisNumber(ticket.mantis),
     jira: jiraKey(ticket.jira),
+    tags: cleanTags(ticket.tags),
     dev: toNumber(ticket.dev),
     status: STATUS_IDS.includes(ticket.status) ? ticket.status : "todo",
     notes: String(ticket.notes ?? ""),

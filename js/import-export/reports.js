@@ -155,7 +155,7 @@ function downloadDetailedCsv() {
 // The Jira columns are only there when the topic uses Jira.
 function ticketCsvHeader() {
   const jiraColumns = usesJira() ? ["Jira", "Jira URL"] : [];
-  return ["Status", "Ticket", "Mantis", "Mantis URL", ...jiraColumns, "Days", "Mantis Days"];
+  return ["Status", "Ticket", "Mantis", "Mantis URL", ...jiraColumns, "Tags", "Days", "Mantis Days"];
 }
 
 function ticketCsvCells(ticket) {
@@ -166,6 +166,7 @@ function ticketCsvCells(ticket) {
     csvText(ticket.mantis),
     csvText(mantisLink(ticket.mantis)),
     ...jiraCells,
+    csvText((ticket.tags || []).join(", ")),
     csvNumber(ticket.dev),
     csvNumber(mantisDaysOf(ticket)),
   ];

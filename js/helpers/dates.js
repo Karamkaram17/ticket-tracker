@@ -28,6 +28,26 @@ function daysAgo(numberOfDays) {
   return dateToText(date);
 }
 
+// A date some days later (or earlier, with a negative number): addDays("2026-12-09", 1) → "2026-12-10"
+function addDays(dateText, numberOfDays) {
+  const date = textToDate(dateText);
+  date.setDate(date.getDate() + numberOfDays);
+  return dateToText(date);
+}
+
+// The Monday of that date's week: "2026-12-09" (a Wednesday) → "2026-12-07"
+function mondayOf(dateText) {
+  const dayNumber = textToDate(dateText).getDay(); // 0 = Sunday, 1 = Monday, …
+  const daysSinceMonday = (dayNumber + 6) % 7;
+  return addDays(dateText, -daysSinceMonday);
+}
+
+// Is it a Saturday or a Sunday?
+function isWeekend(dateText) {
+  const dayNumber = textToDate(dateText).getDay();
+  return dayNumber === 0 || dayNumber === 6;
+}
+
 // Keeps a date only if it looks like "2026-12-09". Anything else gives "".
 function cleanDate(value) {
   const text = String(value ?? "");

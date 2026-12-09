@@ -51,7 +51,22 @@ function drawStatusChips() {
     if (count || tableView.status === status.id) chips.push({ value: status.id, label: status.label, count, dot: status.id });
   }
 
-  byId("statusChips").innerHTML = chips.map(chipHtml).join("");
+  byId("statusChips").innerHTML = chips.map(chipHtml).join("") + tagChipsHtml();
+}
+
+// After the status chips: one chip per tag used in this topic (click to show only that tag)
+function tagChipsHtml() {
+  const tags = tagCounts(openTopic.tickets);
+  if (!tags.length) return "";
+  const chips = tags.map(({ tag, count }) => {
+    const isOn = tableView.tag.toLowerCase() === tag.toLowerCase();
+    return `
+      <button type="button" class="chip tag-chip ${isOn ? "active" : ""}" data-act="tag" data-tag="${escapeHtml(tag)}" aria-pressed="${isOn}"
+        title="Show only tickets tagged “${escapeHtml(tag)}”">
+        <span class="status-dot tag-dot tag-colour-${tagColour(tag)}"></span>${escapeHtml(tag)}<span class="chip-count">${count}</span>
+      </button>`;
+  });
+  return `<span class="chip-divider" aria-hidden="true"></span>${chips.join("")}`;
 }
 
 function chipHtml(chip) {
