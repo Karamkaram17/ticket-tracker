@@ -35,6 +35,24 @@ function saveData() {
   scheduleAutoSave();
 }
 
+// ---------- Small preferences (how you like the page) ----------
+// For example: is "Working on" folded or unfolded? Kept apart from the data.
+
+function readPreference(key, valueIfMissing) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved === null ? valueIfMissing : JSON.parse(saved);
+  } catch (error) {
+    return valueIfMissing;
+  }
+}
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (ignored) {}
+}
+
 // Shows (or hides, with null) the red bar at the top of the page
 function showSaveError(message) {
   byId("saveError").hidden = !message;

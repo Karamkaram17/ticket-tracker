@@ -1,8 +1,8 @@
 // ============================================================
 // REPORTS
-//   - Home page "Copy summary": a short status of every topic
+//   - Home page "⋯ → Copy summary": a short status of every topic
 //   - Topic page "Copy summary": a Markdown table (for mails / Teams)
-//   - Topic page "CSV": a file for Excel
+//   - Topic page "CSV": a file for Excel, simple or detailed
 // The topic reports use the tickets shown (search / filter / sort applied).
 // ============================================================
 
@@ -85,7 +85,19 @@ const usesDecimalComma = (1.5).toLocaleString().includes(",");
 const CSV_DECIMAL = usesDecimalComma ? "," : ".";
 const CSV_SEPARATOR = usesDecimalComma ? ";" : ",";
 
-function downloadTopicCsv() {
+// Asks which kind of CSV you want, then downloads it
+async function chooseAndDownloadCsv() {
+  const count = visibleTickets().length;
+  const choice = await askChoice(`Download the ${count} ticket${count === 1 ? "" : "s"} shown as CSV (Excel)`, [
+    ["simple", "Simple", "One row per ticket, with its totals"],
+    ["detailed", "Detailed", "One row per daily log: date, Mantis Days and note (for timesheets)"],
+  ]);
+  if (choice === "simple") downloadSimpleCsv();
+  else if (choice === "detailed") downloadDetailedCsv();
+}
+
+// Simple: one row per ticket
+function downloadSimpleCsv() {
   const header = [
     "Status",
     "Ticket",
@@ -104,12 +116,7 @@ function downloadTopicCsv() {
     "Notes",
   ];
   const rows = visibleTickets().map((ticket) => [
-    csvText(statusLabel(ticket.status)),
-    csvText(ticket.ticket),
-    csvText(ticket.mantis),
-    csvText(mantisLink(ticket.mantis)),
-    csvNumber(ticket.dev),
-    csvNumber(mantisDaysOf(ticket)),
+    ...ticketCsvCells(ticket),
     csvNumber(loggedOf(ticket)),
     csvNumber(restOf(ticket)),
     csvNumber(savedOf(ticket)),
@@ -120,10 +127,42 @@ function downloadTopicCsv() {
     endDateOf(ticket),
     csvText(ticket.notes),
   ]);
+  downloadCsv([header, ...rows], fileNameFrom(openTopic.title) + ".csv");
+}
 
-  const lines = [header, ...rows].map((cells) => cells.join(CSV_SEPARATOR));
-  // "﻿" at the start tells Excel the file is UTF-8 (so accents show correctly)
-  downloadFile("﻿" + lines.join("\r\n"), fileNameFrom(openTopic.title) + ".csv", "text/csv;charset=utf-8");
+// Detailed: one row per daily log. A ticket without logs still gets one row.
+// Adding up the "Logged" column gives the time logged.
+function downloadDetailedCsv() {
+  const header = ["Status", "Ticket", "Mantis", "Mantis URL", "Days", "Mantis Days", "Date", "Logged", "Log note"];
+  const rows = [];
+  for (const ticket of visibleTickets()) {
+    if (!ticket.logs.length) {
+      rows.push([...ticketCsvCells(ticket), "", "", ""]);
+    }
+    for (const log of ticket.logs) {
+      rows.push([...ticketCsvCells(ticket), log.date, csvNumber(log.md), csvText(log.note)]);
+    }
+  }
+  downloadCsv([header, ...rows], fileNameFrom(openTopic.title) + "-detailed.csv");
+}
+
+// The first columns, the same in both kinds of CSV
+function ticketCsvCells(ticket) {
+  return [
+    csvText(statusLabel(ticket.status)),
+    csvText(ticket.ticket),
+    csvText(ticket.mantis),
+    csvText(mantisLink(ticket.mantis)),
+    csvNumber(ticket.dev),
+    csvNumber(mantisDaysOf(ticket)),
+  ];
+}
+
+function downloadCsv(rows, fileName) {
+  const lines = rows.map((cells) => cells.join(CSV_SEPARATOR));
+  // This invisible mark at the start tells Excel the file is UTF-8 (so accents show correctly)
+  const UTF8_MARK = "﻿";
+  downloadFile(UTF8_MARK + lines.join("\r\n"), fileName, "text/csv;charset=utf-8");
 }
 
 function csvNumber(number) {
@@ -140,6 +179,5 @@ function csvText(value) {
 }
 
 // ---------- Connect the buttons ----------
-byId("copyAllBtn").onclick = copyAllTopicsSummary;
 byId("copySummaryBtn").onclick = copyTopicSummary;
-byId("csvBtn").onclick = downloadTopicCsv;
+byId("csvBtn").onclick = chooseAndDownloadCsv;

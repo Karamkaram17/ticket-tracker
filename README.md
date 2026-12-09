@@ -49,6 +49,7 @@ js/
 | what a table button or a row's ⋯ menu does | `js/topic-page/ticket-buttons.js`     |
 | the summary cards or the status chips      | `js/topic-page/topic-page.js`         |
 | the ⋯ menu at the top of a topic           | `js/topic-page/topic-header.js`       |
+| what clicking a row does                   | `js/topic-page/ticket-buttons.js`     |
 | "Working on" on the home page              | `js/home-page/working-on.js`          |
 | a topic card or its ⋯ menu                 | `js/home-page/`                       |
 | the add / edit ticket window               | `js/dialogs/ticket-dialog.js`         |
@@ -57,6 +58,8 @@ js/
 | the status label and its menu              | `js/shared-ui/ticket-bits.js`         |
 | an icon                                    | `js/shared-ui/icons.js`               |
 | keyboard shortcuts                         | `js/shared-ui/keyboard-shortcuts.js`  |
+| the − / + number boxes (steps of 0.1, 0.5) | `js/shared-ui/number-steppers.js`     |
+| folding "Working on" (and other prefs)     | `js/data/storage.js` (preferences)    |
 | the backup button                          | `js/backup/backup-status.js`          |
 | Copy summary or CSV                        | `js/import-export/reports.js`         |
 | colours and sizes                          | `css/`                                |
@@ -67,6 +70,7 @@ js/
 - **/**: search (on a topic page). **Esc** clears the search
 - **Ctrl+Z**: undo the last change
 - **Alt+↑ / ↓**: move a ticket up or down
+- **↑ / ↓** in a number box: 0.1 more / less (log time), 0.5 more / less (estimate)
 - In menus: **↑ / ↓** to move, **Enter** to pick, **Esc** to close
 
 ## Words used in the code

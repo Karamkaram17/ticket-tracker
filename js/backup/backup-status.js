@@ -27,7 +27,9 @@ function backupSituation() {
   } else if (autoSave.file) {
     situation = {
       text: "Auto-save paused",
-      details: `Auto-save to <b>${fileName}</b> is paused — the browser needs your permission again.`,
+      details:
+        `Auto-save to <b>${fileName}</b> is paused — the browser needs your permission again ` +
+        `(it asks after each reload). Click <b>Resume</b>, or just click anywhere on the page.`,
       needsAttention: true,
     };
   } else {
@@ -61,10 +63,15 @@ function openBackupMenu(button) {
   if (autoSave.file && !autoSave.canWrite) {
     items.push({ label: "Resume auto-save", icon: "check", action: resumeAutoSave });
   }
+  if (autoSave.file && autoSave.canWrite) {
+    items.push({ label: "Save to the file now", icon: "save", action: writeAutoSaveFile });
+  }
   if (autoSave.file) {
     items.push({ label: "Stop auto-save", icon: "x", action: stopAutoSave });
   } else if (autoSave.isSupported) {
     items.push({ label: "Auto-save to a file…", icon: "save", action: linkAutoSaveFile });
+  } else {
+    items.push({ note: "Auto-save to a file needs Chrome or Edge." });
   }
   items.push({ label: "Export all now", icon: "download", hint: ".json", action: exportEverything });
   openMenu(button, items);

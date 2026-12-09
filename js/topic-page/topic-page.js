@@ -23,28 +23,13 @@ function drawTopicPage() {
   drawTopicSummary(tickets);
 }
 
-// ---------- Title, the line under it, and the search box ----------
+// ---------- Title and search box ----------
+// (The name, rate and Mantis link are changed in ⋯ → Topic settings.)
 function drawTopicTitle() {
-  // Don't touch the title while you are renaming it
-  if (byId("title").contentEditable !== "true") byId("title").textContent = openTopic.title;
+  byId("title").textContent = openTopic.title;
   document.title = openTopic.title;
   byId("crumbTopic").textContent = openTopic.title;
-
-  const link = openTopic.mantisBase ? `Mantis links to ${escapeHtml(hostOf(openTopic.mantisBase))}` : "No Mantis link";
-  byId("topicMeta").innerHTML =
-    `1 Day = ${formatNumber(openTopic.rate)} Mantis Days · ${link} · ` +
-    `<button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-act="settings">Change</button>`;
-
   if (byId("search").value !== tableView.search) byId("search").value = tableView.search;
-}
-
-// "https://mantis.example.com/view.php?id=" → "mantis.example.com"
-function hostOf(link) {
-  try {
-    return new URL(link).host;
-  } catch (error) {
-    return link;
-  }
 }
 
 // ---------- Status chips: All 5 · Open 3 · In progress 2 · … ----------
@@ -178,10 +163,10 @@ function drawTotalsRow(shownTickets, allCount) {
       <td></td>
       <td>${label}</td>
       <td></td>
-      <td class="num">${formatNumber(shown.days)} d<span class="sub">${formatNumber(shown.mantisDays)} MD</span></td>
+      <td class="num">${formatNumber(shown.days)} <span class="unit">days</span><span class="sub">${formatNumber(shown.mantisDays)} MD</span></td>
       <td class="num">${formatNumber(shown.logged)}</td>
       <td class="num">${formatNumber(shown.rest)}</td>
-      <td class="num ${savedColour}">${formatSigned(shown.saved)}<span class="sub">${formatSigned(shown.savedDays)} d</span></td>
+      <td class="num ${savedColour}">${formatSigned(shown.saved)} <span class="unit">MD</span><span class="sub">${formatSigned(shown.savedDays)} days</span></td>
       <td></td>
       <td></td>
       <td></td>

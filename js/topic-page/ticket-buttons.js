@@ -34,9 +34,7 @@ function openTicketMenu(button, ticket) {
   items.push(
     { label: "Move to another topic…", icon: "move", action: () => moveTicketToOtherTopic(ticket) },
     "divider",
-    isClosed(ticket)
-      ? { label: "Delete ticket", icon: "trash", disabled: true, hint: "set the status back first" }
-      : { label: "Delete ticket…", icon: "trash", danger: true, action: () => deleteTicket(ticket) },
+    { label: "Delete ticket…", icon: "trash", danger: true, action: () => deleteTicket(ticket) },
   );
   openMenu(button, items);
 }
@@ -105,10 +103,23 @@ function moveChoiceHint(topic, ticket) {
   return hint;
 }
 
-// ---------- One click handler for every button in the table ----------
+// ---------- Clicking a row (not on a button or link) shows / hides its details ----------
+function onRowClick(event) {
+  const row = event.target.closest("tr[data-id]");
+  if (!row) return;
+  if (event.target.closest("a, button, input, .drag")) return;
+  // The 2nd click of a double-click: the double-click opens the edit window instead
+  if (event.detail > 1) return;
+  // You were selecting text, not clicking
+  if (String(getSelection()).trim()) return;
+  const ticket = openTopic.tickets.find((t) => t.id === row.dataset.id);
+  if (ticket) toggleDetails(ticket);
+}
+
+// ---------- One click handler for the whole table ----------
 ticketRows.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-act]");
-  if (!button) return;
+  if (!button) return onRowClick(event);
   const action = button.dataset.act;
 
   // Buttons in the "no tickets" message

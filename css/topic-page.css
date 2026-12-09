@@ -3,15 +3,9 @@
    Title, toolbar (search + status chips) and the tickets table.
    ============================================================ */
 
-/* ---------- Title (double-click to rename) ---------- */
+/* ---------- Title ---------- */
 .topic-title {
-  padding: 0 0.25rem;
-  border-radius: 0.3rem;
   word-break: break-word;
-}
-.topic-title.editing {
-  outline: 2px solid var(--bs-primary);
-  background: var(--bs-body-bg);
 }
 
 /* ---------- Toolbar ---------- */
@@ -114,6 +108,15 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* "days" / "MD" after a number, and in the column titles */
+.tickets .unit,
+.tickets .th-unit {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+  text-transform: none;
+  letter-spacing: 0;
+}
 .tickets .sub {
   display: block;
   font-size: 0.72rem;
@@ -151,7 +154,10 @@
 }
 
 /* ---------- Rows ---------- */
-/* Pointing at a row lights it up a little */
+/* Pointing at a row lights it up a little. Click it to show its notes & logs. */
+.tickets > tbody > tr[data-id] {
+  cursor: pointer;
+}
 .tickets > tbody > tr[data-id]:hover {
   --bs-table-bg-state: var(--bs-tertiary-bg);
 }

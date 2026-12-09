@@ -4,9 +4,35 @@
    ============================================================ */
 
 /* ---------- Working on ---------- */
+/* The header bar: click anywhere on it to fold / unfold */
+.working-header {
+  cursor: pointer;
+  user-select: none;
+}
+.working-header:hover h2 {
+  color: var(--bs-primary);
+}
+.working-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.working-toggle .icon {
+  color: var(--bs-secondary-color);
+  transition: transform 0.15s;
+}
+.working-toggle[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+
+/* One ticket: status | title | today | total | Log */
 .working-row {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 4.5rem 7rem auto;
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 1rem;
@@ -30,15 +56,24 @@
 .working-title:hover {
   text-decoration: underline;
 }
+.working-today,
 .working-logged {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Small grey "Today" / "Total" above the numbers */
+.working-label {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color);
+}
 
-/* On small screens: status and Log button on one line, title under it */
+/* On small screens: hide the total, keep today */
 @media (max-width: 575.98px) {
   .working-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
   .working-logged {
     display: none;

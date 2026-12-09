@@ -8,6 +8,7 @@ const STORAGE_KEY = "z-ticket-tracker-data"; // all topics and tickets
 const LAST_BACKUP_KEY = "z-ticket-tracker-last-backup"; // time of the last backup
 const THEME_KEY = "z-ticket-tracker-theme"; // "light" or "dark"
 const FILE_MEMORY_NAME = "z-ticket-tracker"; // remembers the auto-save file
+const WORKING_ON_OPEN_KEY = "z-ticket-tracker-working-on-open"; // is "Working on" unfolded?
 
 // ---------- What a new topic starts with ----------
 const DEFAULTS = {

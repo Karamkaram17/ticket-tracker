@@ -34,6 +34,21 @@ dialog.form-dlg {
   gap: 0.5rem;
 }
 
+/* Number boxes with our own − / + buttons: hide the browser's small arrows */
+.no-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+[data-step-for] {
+  min-width: 2.5rem;
+  font-weight: 600;
+}
+
 /* Quick amounts in the log window: 0.1 · 0.2 · 0.25 · … */
 .quick-picks {
   display: flex;

@@ -57,17 +57,10 @@
           <div class="small text-body-secondary" id="homeDate"></div>
         </div>
         <button
-          class="btn btn-outline-secondary"
-          id="copyAllBtn"
-          title="Copy a short status of every topic (for mails / Teams)"
-        >
-          <svg class="icon"><use href="#icon-clipboard"></use></svg>Copy summary
-        </button>
-        <button
           class="btn btn-outline-secondary icon-only"
           id="homeMenuBtn"
-          title="Export, import"
-          aria-label="More: export, import"
+          title="Copy summary, export, import"
+          aria-label="More: copy summary, export, import"
         >
           <svg class="icon"><use href="#icon-more"></use></svg>
         </button>
@@ -100,9 +93,9 @@
         </summary>
         <ul>
           <li>A <b>topic</b> is a group of tickets. Click a topic to open it. Its <b>⋯</b> menu can rename it, change its rate or Mantis link, move it left / right, archive it (hides it from the totals) or delete it.</li>
-          <li><b>Working on</b> lists the tickets that are In progress, Blocked or Waiting BA, or that got time today, from every topic. Log time or change the status right there.</li>
+          <li><b>Working on</b> lists the tickets that are In progress, Blocked or Waiting BA, or that got time today, from every topic, with the time logged on each one today. Log time or change the status right there. Click its header bar to fold or unfold it.</li>
           <li>Your data is saved in this browser automatically. The <b>backup</b> button at the top shows when you last made a backup; it turns yellow after a week. Link an auto-save file to keep a copy on disk after every change.</li>
-          <li><b>⋯ → Export all topics</b> saves everything in one file. <b>Import</b> adds topics from a file (a full export, an auto-save file or one topic) and asks what to do with topics that already exist.</li>
+          <li><b>⋯ → Copy summary</b> copies a short status of every topic (for mails / Teams). <b>⋯ → Export all topics</b> saves everything in one file. <b>Import</b> adds topics from a file (a full export, an auto-save file or one topic) and asks what to do with topics that already exist.</li>
           <li>Changes can be undone with the <b>Undo</b> button or <b>Ctrl+Z</b>. Press <b>N</b> for a new topic.</li>
         </ul>
       </details>
@@ -114,19 +107,13 @@
     <main class="container-xl py-4" id="topicView" hidden>
       <header class="page-header">
         <div class="me-auto min-w-0">
-          <h1 class="h4 mb-1 d-flex align-items-center gap-1">
-            <span id="title" class="topic-title" title="Double-click to rename"></span>
-            <button class="icon-btn" id="editTitle" title="Rename" aria-label="Rename topic">
-              <svg class="icon"><use href="#icon-pencil"></use></svg>
-            </button>
-          </h1>
-          <div class="small text-body-secondary" id="topicMeta"></div>
+          <h1 class="h4 mb-0 topic-title" id="title"></h1>
         </div>
         <button
           class="btn btn-outline-secondary icon-only"
           id="topicMenuBtn"
-          title="Settings, export, import"
-          aria-label="More: settings, export, import"
+          title="Topic settings, export, import"
+          aria-label="More: topic settings, export, import"
         >
           <svg class="icon"><use href="#icon-more"></use></svg>
         </button>
@@ -180,8 +167,8 @@
                 <th data-sort="ticket">Ticket</th>
                 <th data-sort="mantis">Mantis</th>
                 <th class="text-end" data-sort="dev" data-help="Your estimate in days, and the same in Mantis Days (Days × rate)">Estimate</th>
-                <th class="text-end" data-sort="logged" data-help="All daily logs added up, in Mantis Days">Logged</th>
-                <th class="text-end" data-sort="rest" data-help="Mantis Days left: estimate − logged (0 once Done or In UAT)">Rest</th>
+                <th class="text-end" data-sort="logged" data-help="All daily logs added up, in Mantis Days">Logged <span class="th-unit">MD</span></th>
+                <th class="text-end" data-sort="rest" data-help="Mantis Days left: estimate − logged (0 once Done or In UAT)">Rest <span class="th-unit">MD</span></th>
                 <th class="text-end" data-sort="saved" data-help="Estimate − logged − rest, in Mantis Days and days. Green = faster than estimated, red = slower">Saved</th>
                 <th data-sort="start" data-help="Date of the first daily log">Start</th>
                 <th data-sort="end" data-help="Date of the last daily log">End</th>
@@ -199,13 +186,13 @@
           <svg class="icon"><use href="#icon-help"></use></svg>How it works
         </summary>
         <ul>
-          <li><b>Estimate</b> is your guess in days. Mantis counts in <b>Mantis Days</b> (MD): Days × the topic's rate (change it with <b>Change</b> under the title).</li>
+          <li><b>Estimate</b> is your guess in days. Mantis counts in <b>Mantis Days</b> (MD): Days × the topic's rate. The topic's name, rate and Mantis link are changed in <b>⋯ → Topic settings</b>.</li>
           <li><b>Log</b> adds the time you spent on a day. Logged = all logs added up. Start and End are the dates of the first and last log — nothing to fill in by hand. Logging time on a "To do" ticket moves it to "In progress".</li>
           <li><b>Rest</b> = estimate − logged (never below 0), and 0 once a ticket is Done or In UAT. <b>Saved</b> = estimate − logged − rest: green = faster than estimated, red = slower.</li>
-          <li>Click a <b>status</b> to change it. Click <b>›</b> next to a ticket to see its notes and daily logs; each log can be edited or deleted there.</li>
-          <li><b>✎</b> (or double-click the title) edits a ticket. A number at the start of the title fills in the Mantis #. <b>⋯</b> has: open / copy the Mantis link, move to another topic (its days stay the same, its Mantis Days follow that topic's rate), delete. Done and In UAT tickets can't be deleted.</li>
+          <li>Click a <b>status</b> to change it. Click a <b>row</b> to see its notes and daily logs (click again to hide them); each log can be edited or deleted there.</li>
+          <li><b>✎</b> (or double-click a row) edits a ticket and its notes. A number at the start of the title fills in the Mantis #. <b>⋯</b> has: open / copy the Mantis link, move to another topic (its days stay the same, its Mantis Days follow that topic's rate), delete.</li>
           <li>Reorder by dragging <b>⠿</b>, or with <b>Alt+↑ / ↓</b> (or ↑ / ↓ on a focused ⠿) — not while searching, filtering or sorting. Click a column title to sort.</li>
-          <li><b>Copy summary</b> and <b>CSV</b> use the tickets shown. Changes can be undone with <b>Undo</b> or <b>Ctrl+Z</b>. Press <b>N</b> for a new ticket and <b>/</b> to search.</li>
+          <li><b>Copy summary</b> and <b>CSV</b> use the tickets shown. CSV asks for <b>simple</b> (one row per ticket) or <b>detailed</b> (one row per daily log). Changes can be undone with <b>Undo</b> or <b>Ctrl+Z</b>. Press <b>N</b> for a new ticket and <b>/</b> to search.</li>
         </ul>
       </details>
     </main>
@@ -305,7 +292,11 @@
           </div>
           <div class="col-sm-4">
             <label class="form-label small" for="tfDev">Estimate (days)</label>
-            <input id="tfDev" type="number" class="form-control" step="any" min="0" required />
+            <div class="input-group">
+              <button type="button" class="btn btn-outline-secondary" data-step-for="tfDev" data-direction="-1" aria-label="0.5 day less" tabindex="-1">−</button>
+              <input id="tfDev" type="number" class="form-control no-spinner text-center" step="any" min="0" required data-step="0.5" data-lowest="0" />
+              <button type="button" class="btn btn-outline-secondary" data-step-for="tfDev" data-direction="1" aria-label="0.5 day more" tabindex="-1">+</button>
+            </div>
             <div class="form-text" id="tfDevHint"></div>
           </div>
           <div class="col-sm-4">
@@ -339,7 +330,11 @@
         </p>
         <div class="mb-3">
           <label class="form-label small" for="lfMd">Mantis Days</label>
-          <input id="lfMd" type="number" class="form-control" step="any" min="0.01" required />
+          <div class="input-group">
+            <button type="button" class="btn btn-outline-secondary" data-step-for="lfMd" data-direction="-1" aria-label="0.1 less" tabindex="-1">−</button>
+            <input id="lfMd" type="number" class="form-control no-spinner text-center" step="any" min="0.01" required data-step="0.1" data-lowest="0.1" />
+            <button type="button" class="btn btn-outline-secondary" data-step-for="lfMd" data-direction="1" aria-label="0.1 more" tabindex="-1">+</button>
+          </div>
           <div class="quick-picks mt-2" id="lfMdPicks"></div>
           <div class="form-text" id="lfMdHint"></div>
         </div>
@@ -401,6 +396,7 @@
     <script src="js/shared-ui/questions.js"></script>
     <script src="js/shared-ui/ticket-bits.js"></script>
     <script src="js/shared-ui/keyboard-shortcuts.js"></script>
+    <script src="js/shared-ui/number-steppers.js"></script>
 
     <!-- 4. Backups -->
     <script src="js/backup/file-memory.js"></script>

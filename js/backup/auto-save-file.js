@@ -39,12 +39,26 @@ async function startAutoSave() {
       if (autoSave.file) {
         const permission = await autoSave.file.queryPermission({ mode: "readwrite" });
         autoSave.canWrite = permission === "granted";
+        if (!autoSave.canWrite) resumeOnFirstClick();
       }
     } catch (error) {
       console.warn("Could not restore the auto-save file", error);
     }
   }
   drawBackupStatus();
+}
+
+// After a reload, the browser wants your permission again before we may write the file.
+// It only lets us ask right after you click something, so the first click anywhere
+// on the page asks for it ("Allow editing ticket-tracker.json?").
+function resumeOnFirstClick() {
+  document.addEventListener(
+    "click",
+    () => {
+      if (autoSave.file && !autoSave.canWrite) resumeAutoSave();
+    },
+    { once: true, capture: true },
+  );
 }
 
 // "Auto-save to a file…": you pick a file, and we write to it from now on
@@ -58,8 +72,11 @@ async function linkAutoSaveFile() {
   } catch (error) {
     // AbortError = you closed the file picker: nothing to report
     if (error.name !== "AbortError") {
-      autoSave.error = error.message;
-      drawBackupStatus();
+      showMessage(
+        `Auto-save could not start:\n${error.message}\n\n` +
+          "Auto-save needs Chrome or Edge, with ticket-tracker.html opened directly in the browser " +
+          "(not inside an editor's preview).",
+      );
     }
     return;
   }
@@ -84,8 +101,12 @@ async function resumeAutoSave() {
   } catch (error) {
     autoSave.error = error.message;
   }
-  if (autoSave.canWrite) await writeAutoSaveFile();
-  else drawBackupStatus();
+  if (autoSave.canWrite) {
+    await writeAutoSaveFile();
+    showToast(`Auto-saving to ${autoSave.file.name} again`);
+  } else {
+    drawBackupStatus();
+  }
 }
 
 // "Stop": forget the file
@@ -119,6 +140,7 @@ async function writeAutoSaveFile() {
   } catch (error) {
     autoSave.error = error.message;
     if (error.name === "NotAllowedError") autoSave.canWrite = false;
+    showToast(`Auto-save failed: ${error.message}`);
   }
   drawBackupStatus();
 }

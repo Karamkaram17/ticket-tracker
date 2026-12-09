@@ -6,6 +6,7 @@
 //
 // A ticket shows up when it is In progress, Blocked or Waiting BA,
 // or when you logged time on it today.
+// Click anywhere on its header bar to fold or unfold it (remembered in this browser).
 // ============================================================
 
 const WORKING_STATUSES = ["progress", "blocked", "waiting"];
@@ -18,7 +19,7 @@ function workingOnList() {
     if (topic.archived) continue;
     for (const ticket of topic.tickets) {
       const isBusy = WORKING_STATUSES.includes(ticket.status);
-      const loggedToday = ticket.logs.some((log) => log.date === todayText);
+      const loggedToday = loggedOnDate(ticket, todayText) > 0;
       if (isBusy || loggedToday) list.push({ topic, ticket });
     }
   }
@@ -26,34 +27,52 @@ function workingOnList() {
   return list;
 }
 
+function isWorkingOnOpen() {
+  return readPreference(WORKING_ON_OPEN_KEY, true);
+}
+
 function drawWorkingOn() {
   const list = workingOnList();
+  const isOpen = isWorkingOnOpen();
   const loggedToday = loggedOnDay(today());
 
-  const rows = list.length
-    ? `<div class="working-list">${list.map(workingRowHtml).join("")}</div>`
-    : `<div class="card-body small text-body-secondary">
-         Nothing in progress. Open a topic and log time on a ticket — it will show up here.
-       </div>`;
+  let body = "";
+  if (isOpen && list.length) {
+    body = `<div class="working-list">${list.map(workingRowHtml).join("")}</div>`;
+  } else if (isOpen) {
+    body = `<div class="card-body small text-body-secondary">
+              Nothing in progress. Open a topic and log time on a ticket — it will show up here.
+            </div>`;
+  }
 
   byId("workingOn").innerHTML = `
     <div class="card">
-      <div class="card-header bg-body d-flex flex-wrap align-items-center gap-2">
-        <h2 class="h6 mb-0 me-auto">Working on</h2>
+      <div class="card-header working-header bg-body d-flex flex-wrap align-items-center gap-2 ${isOpen ? "" : "border-0"}">
+        <button type="button" class="working-toggle me-auto" data-act="toggle" aria-expanded="${isOpen}"
+          title="${isOpen ? "Fold" : "Unfold"} this list">
+          ${icon("chevron-right")}
+          <h2 class="h6 mb-0">Working on</h2>
+          <span class="badge rounded-pill text-bg-secondary">${list.length}</span>
+        </button>
         <span class="small text-body-secondary">
           Logged today: <b class="text-body">${formatNumber(loggedToday)}</b> Mantis Days
         </span>
       </div>
-      ${rows}
+      ${body}
     </div>`;
 }
 
-// One ticket: status · title and topic · logged of estimate · Log button
+// One ticket: status · title and topic · logged today · logged in total · Log button
 function workingRowHtml({ topic, ticket }) {
   const lastLog = endDateOf(ticket);
   let details = escapeHtml(topic.title);
   if (ticket.mantis) details += ` · #${escapeHtml(ticket.mantis)}`;
   if (lastLog) details += ` · last log ${formatShortDate(lastLog)}`;
+
+  const todayAmount = loggedOnDate(ticket, today());
+  const todayHtml = todayAmount
+    ? `<b>${formatNumber(todayAmount)}</b> MD`
+    : `<span class="text-body-secondary">–</span>`;
 
   return `
     <div class="working-row" data-topic-id="${topic.id}" data-ticket-id="${ticket.id}">
@@ -62,7 +81,12 @@ function workingRowHtml({ topic, ticket }) {
         <a class="working-title" href="#topic=${topic.id}">${escapeHtml(ticket.ticket)}</a>
         <div class="small text-body-secondary text-truncate">${details}</div>
       </div>
-      <div class="working-logged small text-end">
+      <div class="working-today small text-end" title="Logged on this ticket today">
+        <span class="working-label">Today</span>
+        ${todayHtml}
+      </div>
+      <div class="working-logged small text-end" title="Logged on this ticket in total, of its estimate">
+        <span class="working-label">Total</span>
         ${formatNumber(loggedOf(ticket))} / ${formatNumber(mantisDaysOf(ticket, topic.rate))} MD
         ${loggedBarHtml(ticket, topic.rate)}
       </div>
@@ -72,14 +96,23 @@ function workingRowHtml({ topic, ticket }) {
     </div>`;
 }
 
-// ---------- Connect the buttons (Log, status) ----------
+function foldOrUnfoldWorkingOn() {
+  savePreference(WORKING_ON_OPEN_KEY, !isWorkingOnOpen());
+  drawWorkingOn();
+  byId("workingOn").querySelector('[data-act="toggle"]').focus();
+}
+
+// ---------- Connect the buttons (fold / unfold, Log, status) ----------
 byId("workingOn").addEventListener("click", (event) => {
+  // A click anywhere on the header bar folds / unfolds the list
+  if (event.target.closest(".working-header")) return foldOrUnfoldWorkingOn();
+
   const button = event.target.closest("[data-act]");
   if (!button) return;
+
   const row = button.closest(".working-row");
   const topic = appData.topics.find((t) => t.id === row.dataset.topicId);
   const ticket = topic.tickets.find((t) => t.id === row.dataset.ticketId);
-
   if (button.dataset.act === "log") openLogDialog(ticket, null, topic);
   else if (button.dataset.act === "status") openStatusMenu(button, ticket);
 });

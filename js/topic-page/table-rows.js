@@ -21,8 +21,8 @@ function ticketRowHtml(ticket) {
       <td>${statusButtonHtml(ticket)}</td>
       ${ticketCellHtml(ticket, isExpanded)}
       ${mantisCellHtml(ticket)}
-      <td class="num">
-        ${formatNumber(ticket.dev)} d
+      <td class="num" title="Estimate: ${formatNumber(ticket.dev)} days = ${formatNumber(mantisDaysOf(ticket))} Mantis Days">
+        ${formatNumber(ticket.dev)} <span class="unit">days</span>
         <span class="sub">${formatNumber(mantisDaysOf(ticket))} MD</span>
       </td>
       <td class="num">
@@ -30,9 +30,9 @@ function ticketRowHtml(ticket) {
         ${loggedBarHtml(ticket, openTopic.rate)}
       </td>
       <td class="num rest">${formatNumber(restOf(ticket))}</td>
-      <td class="num ${savedColour}">
-        ${formatSigned(saved)}
-        <span class="sub">${formatSigned(savedDaysOf(ticket))} d</span>
+      <td class="num ${savedColour}" title="${savedTooltip(saved, savedDaysOf(ticket))}">
+        ${formatSigned(saved)} <span class="unit">MD</span>
+        <span class="sub">${formatSigned(savedDaysOf(ticket))} days</span>
       </td>
       <td class="date">${shortDateHtml(startDateOf(ticket))}</td>
       <td class="date">${shortDateHtml(endDateOf(ticket))}</td>
@@ -49,6 +49,14 @@ function rowClasses(ticket) {
   return classes;
 }
 
+// "Saved 0.1 Mantis Days (= 0.13 days): faster than estimated"
+function savedTooltip(savedMantisDays, savedDays) {
+  let meaning = "exactly as estimated";
+  if (round2(savedMantisDays) > 0) meaning = "faster than estimated";
+  if (round2(savedMantisDays) < 0) meaning = "slower than estimated";
+  return `Saved ${formatSigned(savedMantisDays)} Mantis Days (= ${formatSigned(savedDays)} days): ${meaning}`;
+}
+
 function dragHandleTooltip() {
   if (isCustomView()) return "Clear search, filter and sort to reorder";
   return "Drag (or focus and press ↑ / ↓) to reorder";
@@ -60,7 +68,7 @@ function ticketCellHtml(ticket, isExpanded) {
     ? `<span class="notes-mark" title="${escapeHtml(ticket.notes)}">${icon("notes")}</span>`
     : "";
   return `
-      <td class="ticket-cell" title="Double-click to edit">
+      <td class="ticket-cell" title="Click to show notes & logs, double-click to edit">
         <div class="d-flex align-items-start gap-1">
           <button type="button" class="icon-btn expand-btn" data-act="details" aria-expanded="${isExpanded}"
             title="${escapeHtml(detailsTooltip(ticket))}" aria-label="Show notes and daily logs">${icon("chevron-right")}</button>
@@ -133,10 +141,7 @@ function detailsRowHtml(ticket) {
         <div class="details-box">
 
           <div class="details-notes">
-            <div class="details-heading">
-              Notes
-              <button type="button" class="btn btn-link btn-sm p-0" data-act="edit">Edit</button>
-            </div>
+            <div class="details-heading">Notes</div>
             <div class="notes-text">${notes}</div>
             <div class="small text-body-secondary mt-2">Created ${ticket.created ? formatLongDate(ticket.created) : "–"}</div>
           </div>

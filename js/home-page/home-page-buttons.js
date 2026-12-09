@@ -66,6 +66,8 @@ async function deleteTopic(topic) {
 // ---------- The "⋯" menu at the top of the home page ----------
 function openHomeMenu(button) {
   openMenu(button, [
+    { label: "Copy summary", icon: "clipboard", hint: "for mails / Teams", action: copyAllTopicsSummary },
+    "divider",
     { label: "Export all topics", icon: "download", hint: ".json", action: exportEverything },
     { label: "Import from a file…", icon: "upload", hint: ".json", action: () => startImport("home") },
   ]);
@@ -91,4 +93,3 @@ byId("topics").addEventListener("click", (event) => {
 
 byId("newTopicBtn").onclick = createTopic;
 byId("homeMenuBtn").onclick = (event) => openHomeMenu(event.currentTarget);
-// "Copy summary" is connected in import-export/reports.js

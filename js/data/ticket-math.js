@@ -76,16 +76,21 @@ function endDateOf(ticket) {
   return last;
 }
 
-// All Mantis Days logged on one day, on every ticket of every topic.
+// Mantis Days logged on one ticket on one day.
 // skipLog: a log to leave out (the one you are editing)
+function loggedOnDate(ticket, date, skipLog = null) {
+  let total = 0;
+  for (const log of ticket.logs) {
+    if (log.date === date && log !== skipLog) total += log.md;
+  }
+  return round2(total);
+}
+
+// Mantis Days logged on one day, on every ticket of every topic
 function loggedOnDay(date, skipLog = null) {
   let total = 0;
   for (const topic of appData.topics) {
-    for (const ticket of topic.tickets) {
-      for (const log of ticket.logs) {
-        if (log.date === date && log !== skipLog) total += log.md;
-      }
-    }
+    for (const ticket of topic.tickets) total += loggedOnDate(ticket, date, skipLog);
   }
   return round2(total);
 }
