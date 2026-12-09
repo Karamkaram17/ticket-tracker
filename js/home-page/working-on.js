@@ -67,6 +67,7 @@ function workingRowHtml({ topic, ticket }) {
   const lastLog = endDateOf(ticket);
   let details = escapeHtml(topic.title);
   if (ticket.mantis) details += ` · #${escapeHtml(ticket.mantis)}`;
+  if (usesJira(topic) && ticket.jira) details += ` · ${escapeHtml(ticket.jira)}`;
   if (lastLog) details += ` · last log ${formatShortDate(lastLog)}`;
 
   const todayAmount = loggedOnDate(ticket, today());

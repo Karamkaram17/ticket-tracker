@@ -84,17 +84,24 @@ function detailsTooltip(ticket) {
   return `Notes & daily logs (${count} log${count === 1 ? "" : "s"})`;
 }
 
-// "#5689 ↗" opens Mantis; the copy button appears when you point at the row
+// The Mantis number, and under it the Jira key when the topic uses Jira.
+// Each one is a link; its copy button appears when you point at the row.
 function mantisCellHtml(ticket) {
-  if (!ticket.mantis) return `<td class="text-nowrap text-body-secondary">–</td>`;
-  const link = mantisLink(ticket.mantis);
-  const number = `#${escapeHtml(ticket.mantis)}`;
-  if (!link) return `<td class="text-nowrap">${number}</td>`;
+  const mantisLine = ticket.mantis
+    ? linkLineHtml(`#${ticket.mantis}`, mantisLink(ticket.mantis), "Mantis", "copy")
+    : `<div class="text-body-secondary">–</div>`;
+  const jiraLine = usesJira() && ticket.jira ? linkLineHtml(ticket.jira, jiraLink(ticket.jira), "Jira", "copyJira", "jira-line") : "";
+  return `<td class="text-nowrap links-cell">${mantisLine}${jiraLine}</td>`;
+}
+
+// One line: "#5689 ↗ ⧉" (or just the text when there is no link prefix)
+function linkLineHtml(text, link, site, copyAction, extraClass = "") {
+  if (!link) return `<div class="${extraClass}">${escapeHtml(text)}</div>`;
   return `
-      <td class="text-nowrap">
-        <a class="mantis-link" href="${escapeHtml(link)}" target="_blank" rel="noopener" title="Open in Mantis">${number}${icon("external")}</a>
-        <button type="button" class="icon-btn copy-btn" data-act="copy" title="Copy the Mantis link" aria-label="Copy the Mantis link">${icon("copy")}</button>
-      </td>`;
+        <div class="${extraClass}">
+          <a class="mantis-link" href="${escapeHtml(link)}" target="_blank" rel="noopener" title="Open in ${site}">${escapeHtml(text)}${icon("external")}</a>
+          <button type="button" class="icon-btn copy-btn" data-act="${copyAction}" title="Copy the ${site} link" aria-label="Copy the ${site} link">${icon("copy")}</button>
+        </div>`;
 }
 
 // Log (the main daily action), Edit, and "⋯" for the rest

@@ -40,12 +40,13 @@ function passesStatusFilter(ticket) {
   return ticket.status === tableView.status;
 }
 
-// Looks for the text in the title, the Mantis number, the notes, the status and the log notes
+// Looks for the text in the title, the Mantis number, the Jira key, the notes, the status and the log notes
 function matchesSearch(ticket, searchText) {
   if (!searchText) return true;
   const placesToLook = [
     ticket.ticket,
     ticket.mantis,
+    ticket.jira || "",
     ticket.notes,
     statusLabel(ticket.status),
     ...ticket.logs.map((log) => log.note),

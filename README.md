@@ -20,7 +20,7 @@ css/
 
 js/
   setup/                 fixed values (statuses, defaults, storage names)
-  helpers/               small tools: numbers, dates, text, Mantis links, files
+  helpers/               small tools: numbers, dates, text, Mantis and Jira links, files
   data/                  the data itself: maths, cleaning, saving, app memory
   shared-ui/             pieces used on both pages: icons, menus, questions,
                          status label + menu, cards, toast + undo, shortcuts
@@ -43,6 +43,8 @@ js/
 | I want to change…                          | Look in                               |
 | ------------------------------------------ | ------------------------------------- |
 | the statuses, or the default rate / link   | `js/setup/settings.js`                |
+| how Jira keys and links work               | `js/helpers/jira.js`                  |
+| when two tickets count as "the same"       | `isSameWork` in `js/data/ticket-math.js` |
 | how Rest, Saved or the totals are counted  | `js/data/ticket-math.js`              |
 | what the data looks like                   | `js/data/app-state.js` (top comment)  |
 | a column or a button in the table          | `js/topic-page/table-rows.js`         |
@@ -76,7 +78,7 @@ js/
 ## Words used in the code
 
 - **topic**: a group of tickets (one card on the home page)
-- **ticket**: one Mantis ticket. `ticket.ticket` is its title, `ticket.dev` is your estimate in days
+- **ticket**: one Mantis ticket. `ticket.ticket` is its title, `ticket.dev` is your estimate in days, `ticket.jira` its Jira key (only used for the link)
 - **log**: time spent on a ticket on one day. `log.md` is in Mantis Days
 - **rate**: how many Mantis Days one of your days is worth (for example 0.8)
 - **openTopic**: the topic whose page is open (`null` on the home page)

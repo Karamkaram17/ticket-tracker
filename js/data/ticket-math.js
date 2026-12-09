@@ -95,6 +95,15 @@ function loggedOnDay(date, skipLog = null) {
   return round2(total);
 }
 
+// Do two tickets point at the same work? True when they have the same
+// Mantis number AND the same Jira key (two tickets may share a Mantis
+// number when they are different Jira tickets).
+// Tickets with neither a Mantis number nor a Jira key never match.
+function isSameWork(a, b) {
+  const hasNumber = !!(a.mantis || a.jira);
+  return hasNumber && a.mantis === b.mantis && (a.jira || "") === (b.jira || "");
+}
+
 // Puts the logs in date order, oldest first
 function sortLogsByDate(ticket) {
   ticket.logs.sort((a, b) => a.date.localeCompare(b.date));

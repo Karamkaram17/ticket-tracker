@@ -5,10 +5,15 @@
 // (move, delete…), and edit / delete a daily log.
 // ============================================================
 
-// ---------- Copy the Mantis link ----------
+// ---------- Copy the Mantis or Jira link ----------
 async function copyMantisLink(ticket) {
   const worked = await copyText(mantisLink(ticket.mantis));
   showToast(worked ? `Copied the link of #${ticket.mantis}` : "Could not copy the link");
+}
+
+async function copyJiraLink(ticket) {
+  const worked = await copyText(jiraLink(ticket.jira));
+  showToast(worked ? `Copied the link of ${ticket.jira}` : "Could not copy the link");
 }
 
 // ---------- Show or hide the notes & daily logs ----------
@@ -21,6 +26,7 @@ function toggleDetails(ticket) {
 // ---------- The "⋯" menu of a row ----------
 function openTicketMenu(button, ticket) {
   const link = mantisLink(ticket.mantis);
+  const linkToJira = jiraLink(ticket.jira);
   const isExpanded = tableView.expanded.has(ticket.id);
   const items = [
     { label: isExpanded ? "Hide notes & logs" : "Show notes & logs", icon: "notes", action: () => toggleDetails(ticket) },
@@ -29,6 +35,12 @@ function openTicketMenu(button, ticket) {
     items.push(
       { label: "Open in Mantis", icon: "external", action: () => window.open(link, "_blank", "noopener") },
       { label: "Copy Mantis link", icon: "copy", action: () => copyMantisLink(ticket) },
+    );
+  }
+  if (linkToJira) {
+    items.push(
+      { label: "Open in Jira", icon: "external", action: () => window.open(linkToJira, "_blank", "noopener") },
+      { label: "Copy Jira link", icon: "copy", action: () => copyJiraLink(ticket) },
     );
   }
   items.push(
@@ -96,7 +108,7 @@ async function moveTicketToOtherTopic(ticket) {
 
 // Small text under each topic in the "move to" question
 function moveChoiceHint(topic, ticket) {
-  const alreadyHasIt = ticket.mantis && topic.tickets.some((t) => t.mantis === ticket.mantis);
+  const alreadyHasIt = topic.tickets.some((t) => isSameWork(t, ticket));
   let hint = `${topic.tickets.length} tickets · 1 Day = ${topic.rate} Mantis days`;
   if (topic.archived) hint += " · archived";
   if (alreadyHasIt) hint += ` · already has #${ticket.mantis}`;
@@ -139,6 +151,7 @@ ticketRows.addEventListener("click", async (event) => {
   else if (action === "log") await openLogDialog(ticket, null, openTopic);
   else if (action === "edit") await openTicketDialog(ticket);
   else if (action === "copy") await copyMantisLink(ticket);
+  else if (action === "copyJira") await copyJiraLink(ticket);
   else if (action === "menu") openTicketMenu(button, ticket);
   else if (action === "editLog" || action === "delLog") {
     const logId = button.closest("tr[data-log]").dataset.log;

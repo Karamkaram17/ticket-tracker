@@ -6,12 +6,13 @@
 //
 //   appData = { topics: [ topic, topic, ... ] }
 //
-//   topic  = { id, title, rate, mantisBase, archived, tickets: [ ticket, ... ] }
+//   topic  = { id, title, rate, mantisBase, jiraEnabled, jiraBase, archived, tickets: [ ticket, ... ] }
 //              rate       = how many Mantis Days one of your days is (e.g. 0.8)
 //              mantisBase = the start of a Mantis link, the ticket number goes after it
+//              jiraEnabled / jiraBase = the same for Jira (only links: time is logged in Mantis)
 //
-//   ticket = { id, ticket, mantis, dev, status, notes, created, logs: [ log, ... ] }
-//              ticket = the title text      mantis = the Mantis number
+//   ticket = { id, ticket, mantis, jira, dev, status, notes, created, logs: [ log, ... ] }
+//              ticket = the title text      mantis = the Mantis number   jira = the Jira key ("PROJ-123")
 //              dev    = estimate in days    status = "todo", "progress", ... (see settings.js)
 //
 //   log    = { id, date, md, note }

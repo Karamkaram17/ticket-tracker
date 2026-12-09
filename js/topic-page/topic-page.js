@@ -29,6 +29,7 @@ function drawTopicTitle() {
   byId("title").textContent = openTopic.title;
   document.title = openTopic.title;
   byId("crumbTopic").textContent = openTopic.title;
+  document.querySelector('th[data-sort="mantis"]').textContent = usesJira() ? "Mantis / Jira" : "Mantis";
   if (byId("search").value !== tableView.search) byId("search").value = tableView.search;
 }
 

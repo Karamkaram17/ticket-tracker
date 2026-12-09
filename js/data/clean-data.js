@@ -15,7 +15,7 @@ function cleanAllData(data) {
   return { topics: makeIdsUnique(topics) };
 }
 
-// One topic: { id, title, rate, mantisBase, archived, tickets: [...] }
+// One topic: { id, title, rate, mantisBase, jiraEnabled, jiraBase, archived, tickets: [...] }
 function cleanTopic(topic) {
   if (!topic || !Array.isArray(topic.tickets)) {
     throw new Error("Invalid data: expected { tickets: [...] }");
@@ -26,13 +26,15 @@ function cleanTopic(topic) {
     title: topic.title ? String(topic.title) : DEFAULTS.title,
     rate: toNumber(topic.rate) || DEFAULTS.rate,
     mantisBase: topic.mantisBase != null ? String(topic.mantisBase) : DEFAULTS.mantisBase,
+    jiraEnabled: !!topic.jiraEnabled,
+    jiraBase: topic.jiraBase != null ? String(topic.jiraBase) : DEFAULTS.jiraBase,
     archived: !!topic.archived,
     tickets: makeIdsUnique(tickets),
   };
 }
 
-// One ticket: { id, ticket, mantis, dev, status, notes, created, logs: [...] }
-//   ticket  = the title text,  mantis = the Mantis number,
+// One ticket: { id, ticket, mantis, jira, dev, status, notes, created, logs: [...] }
+//   ticket  = the title text,  mantis = the Mantis number,  jira = the Jira key,
 //   dev     = your estimate in days,  created = the day it was added
 function cleanTicket(ticket) {
   ticket = ticket || {};
@@ -40,6 +42,7 @@ function cleanTicket(ticket) {
     id: safeId(ticket.id),
     ticket: String(ticket.ticket ?? ""),
     mantis: mantisNumber(ticket.mantis),
+    jira: jiraKey(ticket.jira),
     dev: toNumber(ticket.dev),
     status: STATUS_IDS.includes(ticket.status) ? ticket.status : "todo",
     notes: String(ticket.notes ?? ""),

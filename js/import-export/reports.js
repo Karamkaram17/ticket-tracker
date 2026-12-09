@@ -41,8 +41,10 @@ async function copyTopicSummary() {
     "",
     headline,
     "",
-    "| Status | Ticket | Mantis | Days | Logged MD | Rest MD | Saved MD | Start | End | Notes |",
-    "|---|---|---|--:|--:|--:|--:|---|---|---|",
+    usesJira()
+      ? "| Status | Ticket | Mantis | Jira | Days | Logged MD | Rest MD | Saved MD | Start | End | Notes |"
+      : "| Status | Ticket | Mantis | Days | Logged MD | Rest MD | Saved MD | Start | End | Notes |",
+    usesJira() ? "|---|---|---|---|--:|--:|--:|--:|---|---|---|" : "|---|---|---|--:|--:|--:|--:|---|---|---|",
     ...tickets.map(markdownRow),
   ];
 
@@ -55,6 +57,7 @@ function markdownRow(ticket) {
     statusLabel(ticket.status),
     markdownCell(ticket.ticket),
     markdownMantisLink(ticket),
+    ...(usesJira() ? [markdownJiraLink(ticket)] : []),
     formatNumber(ticket.dev),
     formatNumber(loggedOf(ticket)),
     formatNumber(restOf(ticket)),
@@ -78,6 +81,13 @@ function markdownMantisLink(ticket) {
   return link ? `[#${ticket.mantis}](${link})` : `#${ticket.mantis}`;
 }
 
+// "[PROJ-123](https://…)" when there is a link, "PROJ-123" without, "" without a key
+function markdownJiraLink(ticket) {
+  if (!ticket.jira) return "";
+  const link = jiraLink(ticket.jira);
+  return link ? `[${ticket.jira}](${link})` : ticket.jira;
+}
+
 // ---------- Topic page: "CSV" (for Excel) ----------
 // Excel expects "1,5" and ";" in some countries (e.g. France), "1.5" and "," in others.
 // We ask the browser which style this computer uses.
@@ -99,12 +109,7 @@ async function chooseAndDownloadCsv() {
 // Simple: one row per ticket
 function downloadSimpleCsv() {
   const header = [
-    "Status",
-    "Ticket",
-    "Mantis",
-    "Mantis URL",
-    "Days",
-    "Mantis Days",
+    ...ticketCsvHeader(),
     "Logged",
     "Rest",
     "Saved",
@@ -133,7 +138,7 @@ function downloadSimpleCsv() {
 // Detailed: one row per daily log. A ticket without logs still gets one row.
 // Adding up the "Logged" column gives the time logged.
 function downloadDetailedCsv() {
-  const header = ["Status", "Ticket", "Mantis", "Mantis URL", "Days", "Mantis Days", "Date", "Logged", "Log note"];
+  const header = [...ticketCsvHeader(), "Date", "Logged", "Log note"];
   const rows = [];
   for (const ticket of visibleTickets()) {
     if (!ticket.logs.length) {
@@ -146,13 +151,21 @@ function downloadDetailedCsv() {
   downloadCsv([header, ...rows], fileNameFrom(openTopic.title) + "-detailed.csv");
 }
 
-// The first columns, the same in both kinds of CSV
+// The first columns, the same in both kinds of CSV.
+// The Jira columns are only there when the topic uses Jira.
+function ticketCsvHeader() {
+  const jiraColumns = usesJira() ? ["Jira", "Jira URL"] : [];
+  return ["Status", "Ticket", "Mantis", "Mantis URL", ...jiraColumns, "Days", "Mantis Days"];
+}
+
 function ticketCsvCells(ticket) {
+  const jiraCells = usesJira() ? [csvText(ticket.jira), csvText(jiraLink(ticket.jira))] : [];
   return [
     csvText(statusLabel(ticket.status)),
     csvText(ticket.ticket),
     csvText(ticket.mantis),
     csvText(mantisLink(ticket.mantis)),
+    ...jiraCells,
     csvNumber(ticket.dev),
     csvNumber(mantisDaysOf(ticket)),
   ];

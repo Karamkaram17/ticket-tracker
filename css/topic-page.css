@@ -246,6 +246,15 @@ tr.locked td.rest {
   height: 1.6rem;
   opacity: 0;
 }
+/* The Jira key, under the Mantis number */
+.links-cell .jira-line {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.links-cell .jira-line .copy-btn {
+  width: 1.3rem;
+  height: 1.3rem;
+}
 tr:hover .copy-btn,
 .copy-btn:focus-visible {
   opacity: 1;

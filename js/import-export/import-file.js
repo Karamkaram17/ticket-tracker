@@ -22,7 +22,7 @@ async function importTopics(topics) {
         `${alreadyHere.length} already exist here: ${names}.\n` +
         `What should happen to those?`,
       [
-        ["merge", "Merge tickets", "Update matching tickets (same id or Mantis #), add new ones"],
+        ["merge", "Merge tickets", "Update matching tickets (same Mantis # and Jira key), add new ones"],
         ["replace", "Replace them", "Use the file's version"],
         ["copy", "Import as copies", "Keep both versions"],
         ["skip", "Skip them", "Only add the new topics"],
@@ -73,8 +73,8 @@ async function importIntoOpenTopic(topics) {
   }
 
   const choice = await askChoice(`Import ${source.tickets.length} tickets from “${source.title}” into “${openTopic.title}”?`, [
-    ["merge", "Merge", "Update matching tickets (same id or Mantis #), add new ones"],
-    ["replace", "Replace all tickets", "Also takes the file's rate and Mantis URL"],
+    ["merge", "Merge", "Update matching tickets (same Mantis # and Jira key), add new ones"],
+    ["replace", "Replace all tickets", "Also takes the file's rate and Mantis / Jira links"],
   ]);
   if (!choice) return;
 
@@ -83,6 +83,8 @@ async function importIntoOpenTopic(topics) {
       openTopic.tickets = source.tickets;
       openTopic.rate = source.rate;
       openTopic.mantisBase = source.mantisBase;
+      openTopic.jiraEnabled = source.jiraEnabled;
+      openTopic.jiraBase = source.jiraBase;
       return `Replaced with ${source.tickets.length} tickets`;
     }
     const result = mergeTickets(openTopic, source.tickets);
@@ -92,14 +94,15 @@ async function importIntoOpenTopic(topics) {
 }
 
 // ---------- Merge ----------
-// A ticket of the file replaces the topic's ticket with the same id or the same Mantis #.
+// A ticket of the file replaces the topic's ticket with the same id, or with the same
+// Mantis # and Jira key (see isSameWork in data/ticket-math.js).
 // Other tickets of the file are added at the end.
 function mergeTickets(topic, newTickets) {
   let added = 0;
   let updated = 0;
   for (const newTicket of newTickets) {
     const position = topic.tickets.findIndex(
-      (ticket) => ticket.id === newTicket.id || (newTicket.mantis && ticket.mantis === newTicket.mantis),
+      (ticket) => ticket.id === newTicket.id || isSameWork(ticket, newTicket),
     );
     if (position >= 0) {
       // Keep our id, take everything else from the file

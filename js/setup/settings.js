@@ -15,6 +15,8 @@ const DEFAULTS = {
   title: "Ticket Tracker",
   rate: 0.8, // 1 Day = 0.8 Mantis Days
   mantisBase: "https://mantis.coexya.eu/cma-cgm/view.php?id=",
+  jiraEnabled: false, // Jira is only for links; time is always logged in Mantis
+  jiraBase: "", // e.g. "https://company.atlassian.net/browse/"
 };
 
 // ---------- Ticket statuses ----------

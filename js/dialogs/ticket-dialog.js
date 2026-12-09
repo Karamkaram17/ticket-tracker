@@ -1,12 +1,14 @@
 // ============================================================
 // TICKET DIALOG
 // The window to add a new ticket to the open topic, or to edit one.
+// The Jira key box only shows when the topic uses Jira.
 // ============================================================
 
 // The boxes of the form
 const ticketForm = {
   title: byId("tfTicket"),
   mantis: byId("tfMantis"),
+  jira: byId("tfJira"),
   days: byId("tfDev"),
   status: byId("tfStatus"),
   notes: byId("tfNotes"),
@@ -15,16 +17,25 @@ const ticketForm = {
 // Fill the status list once
 ticketForm.status.innerHTML = STATUSES.map((status) => `<option value="${status.id}">${status.label}</option>`).join("");
 
-// ---------- Fill in the Mantis # from the title ----------
-// Typing "5689 - title" puts 5689 in the Mantis # box,
-// unless you typed a different Mantis # yourself.
+// ---------- Fill in the Mantis # and Jira key from the title ----------
+// Typing "5689 - title" puts 5689 in the Mantis # box, and
+// typing "PROJ-123 title" puts PROJ-123 in the Jira key box,
+// unless you typed something different in that box yourself.
 let autoFilledMantis = "";
+let autoFilledJira = "";
 
 ticketForm.title.addEventListener("input", () => {
   const typedMantis = mantisNumber(ticketForm.mantis.value);
   if (!typedMantis || typedMantis === autoFilledMantis) {
     autoFilledMantis = numberAtStart(ticketForm.title.value);
     ticketForm.mantis.value = autoFilledMantis;
+  }
+  if (usesJira()) {
+    const typedJira = jiraKey(ticketForm.jira.value);
+    if (!typedJira || typedJira === autoFilledJira) {
+      autoFilledJira = jiraKeyAtStart(ticketForm.title.value);
+      ticketForm.jira.value = autoFilledJira;
+    }
   }
 });
 
@@ -42,20 +53,29 @@ async function openTicketDialog(ticket) {
 
   byId("ticketDlgTitle").textContent = isNew ? "New ticket" : "Edit ticket";
   byId("ticketDlgSave").textContent = isNew ? "Add ticket" : "Save";
+  byId("tfJiraBox").hidden = !usesJira();
+  byId("tfTicketHint").textContent = usesJira()
+    ? "A number at the start fills in the Mantis #, a key like PROJ-123 the Jira key."
+    : "A number at the start fills in the Mantis #.";
   ticketForm.title.value = isNew ? "" : ticket.ticket;
   ticketForm.mantis.value = isNew ? "" : ticket.mantis;
+  ticketForm.jira.value = isNew ? "" : ticket.jira || "";
   ticketForm.days.value = isNew ? 1 : ticket.dev;
   ticketForm.status.value = isNew ? "todo" : ticket.status;
   ticketForm.notes.value = isNew ? "" : ticket.notes;
   autoFilledMantis = numberAtStart(ticketForm.title.value);
+  autoFilledJira = jiraKeyAtStart(ticketForm.title.value);
   showEstimateInMantisDays();
 
   const pressedSave = await openFormDialog(byId("ticketDlg"), ticketForm.title);
   if (!pressedSave) return;
 
+  // When the topic doesn't use Jira, the box is hidden: keep the key the ticket already had
+  const oldJira = isNew ? "" : ticket.jira || "";
   const values = {
     ticket: ticketForm.title.value.trim(),
     mantis: mantisNumber(ticketForm.mantis.value),
+    jira: usesJira() ? jiraKey(ticketForm.jira.value) : oldJira,
     dev: Math.max(0, toNumber(ticketForm.days.value)),
     status: STATUS_IDS.includes(ticketForm.status.value) ? ticketForm.status.value : "todo",
     notes: ticketForm.notes.value.trim(),

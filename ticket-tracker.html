@@ -187,6 +187,7 @@
         </summary>
         <ul>
           <li><b>Estimate</b> is your guess in days. Mantis counts in <b>Mantis Days</b> (MD): Days × the topic's rate. The topic's name, rate and Mantis link are changed in <b>⋯ → Topic settings</b>.</li>
+          <li><b>Jira</b>: switch on "Use Jira links too" in Topic settings to give tickets a Jira key (PROJ-123) next to their Mantis #. Jira is only for the link — time is always logged in Mantis. Two tickets may share a Mantis # when they are different Jira tickets.</li>
           <li><b>Log</b> adds the time you spent on a day. Logged = all logs added up. Start and End are the dates of the first and last log — nothing to fill in by hand. Logging time on a "To do" ticket moves it to "In progress".</li>
           <li><b>Rest</b> = estimate − logged (never below 0), and 0 once a ticket is Done or In UAT. <b>Saved</b> = estimate − logged − rest: green = faster than estimated, red = slower.</li>
           <li>Click a <b>status</b> to change it. Click a <b>row</b> to see its notes and daily logs (click again to hide them); each log can be edited or deleted there.</li>
@@ -257,6 +258,23 @@
           />
           <div class="form-text text-break" id="pfBaseHint"></div>
         </div>
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="pfJira" />
+            <label class="form-check-label" for="pfJira">Use Jira links too</label>
+          </div>
+          <div class="form-text mt-0">Jira is only for the link — time is always logged in Mantis.</div>
+          <div id="pfJiraBox" class="mt-2">
+            <label class="form-label small" for="pfJiraBase">Jira link prefix</label>
+            <input
+              id="pfJiraBase"
+              class="form-control"
+              autocomplete="off"
+              placeholder="https://company.atlassian.net/browse/"
+            />
+            <div class="form-text text-break" id="pfJiraHint"></div>
+          </div>
+        </div>
         <div class="dialog-buttons">
           <button value="save" class="btn btn-primary" id="topicDlgSave">Save</button>
           <button type="button" class="btn btn-outline-secondary" data-close>Cancel</button>
@@ -278,10 +296,10 @@
             autocomplete="off"
             placeholder="5689 - title"
           />
-          <div class="form-text">A number at the start fills in the Mantis #.</div>
+          <div class="form-text" id="tfTicketHint">A number at the start fills in the Mantis #.</div>
         </div>
         <div class="row g-3 mb-3">
-          <div class="col-sm-4">
+          <div class="col-sm-6">
             <label class="form-label small" for="tfMantis">Mantis #</label>
             <input
               id="tfMantis"
@@ -290,7 +308,19 @@
               placeholder="number or link"
             />
           </div>
-          <div class="col-sm-4">
+          <!-- Only shown when the topic uses Jira (Topic settings) -->
+          <div class="col-sm-6" id="tfJiraBox">
+            <label class="form-label small" for="tfJira">Jira key</label>
+            <input
+              id="tfJira"
+              class="form-control"
+              autocomplete="off"
+              placeholder="PROJ-123, 123 or link"
+            />
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
             <label class="form-label small" for="tfDev">Estimate (days)</label>
             <div class="input-group">
               <button type="button" class="btn btn-outline-secondary" data-step-for="tfDev" data-direction="-1" aria-label="0.5 day less" tabindex="-1">−</button>
@@ -299,7 +329,7 @@
             </div>
             <div class="form-text" id="tfDevHint"></div>
           </div>
-          <div class="col-sm-4">
+          <div class="col-sm-6">
             <label class="form-label small" for="tfStatus">Status</label>
             <select id="tfStatus" class="form-select"></select>
           </div>
@@ -378,6 +408,7 @@
     <script src="js/helpers/text.js"></script>
     <script src="js/helpers/dates.js"></script>
     <script src="js/helpers/mantis.js"></script>
+    <script src="js/helpers/jira.js"></script>
     <script src="js/helpers/files-and-clipboard.js"></script>
 
     <!-- 2. Data: ticket maths, cleaning, saving, and the app's memory
